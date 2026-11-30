@@ -659,6 +659,18 @@ def ground_truth(out: pathlib.Path, report: dict, meta: dict) -> dict:
             "skip",
             detail="the probe file has no ground_truth region, so nothing checks the map against the world",
         )
+    if not isinstance(region, dict) or any(
+        isinstance(region.get(key), bool)
+        or not isinstance(region.get(key), (int, float))
+        or not math.isfinite(region[key])
+        or abs(region[key]) > limit
+        for key, limit in (("lat", 90), ("lon", 180))
+    ):
+        return row(
+            "ground_truth",
+            "skip",
+            detail="ground_truth has no valid lat/lon origin; geographic comparison is unverified",
+        )
     if not terrain.exists():
         return row("ground_truth", "skip", detail="no terrain dump from the game")
     cached = out / "ground-truth.json"
