@@ -146,6 +146,7 @@ def gate(
     edge[:, [0, -1]] = True
     stages = {}
     bodies = []
+    crest_domains = {}
     for identity, region in enumerate(ndimage.find_objects(labels), 1):
         r0, r1 = max(0, region[0].start - 6), min(wet.shape[0], region[0].stop + 6)
         c0, c1 = max(0, region[1].start - 6), min(wet.shape[1], region[1].stop + 6)
@@ -159,12 +160,15 @@ def gate(
         sea_contact = rim & sea[box] & (water[box] > 0) & (heads[box] == stage)
         low_rim &= ~sea_contact
         crest = rim & ~wet[box] & (terrain[box] == stage)
-        # A two-cell dry weir can have one connected crest beyond the immediate rim.
-        terrace = (water[box] == 0) & (terrain[box] == stage)
-        connected_crest = ndimage.binary_propagation(
-            crest, structure=EIGHT, mask=terrace
-        )
-        crest_labels, crest_count = ndimage.label(connected_crest, EIGHT)
+        # A dry weir's receiver may lie outside this body's bounding box.
+        # Full-grid connectivity, not the crop, defines the physical outlet.
+        if stage not in crest_domains:
+            crest_domains[stage] = ndimage.label(
+                (water == 0) & (terrain == stage), EIGHT
+            )[0]
+        crest_labels = crest_domains[stage]
+        crest_ids = [int(i) for i in np.unique(crest_labels[box][crest]) if i]
+        crest_count = len(crest_ids)
         reasons = []
         if len(levels) != 1:
             reasons.append("surface_not_flat")
@@ -188,9 +192,9 @@ def gate(
             if crest_count != 1 or (low_rim & ~crest).any():
                 reasons.append("rim_below_surface_plus_2m_outside_one_exact_crest")
             else:
-                contact = crest_labels == 1
+                contact = crest_labels == crest_ids[0]
                 adjacent = ndimage.binary_dilation(contact, EIGHT)
-                receivers = np.unique(labels[box][adjacent & wet[box]])
+                receivers = np.unique(labels[adjacent & wet])
                 participants = [int(i) for i in receivers if i != identity]
                 receivers, same_stage = [], []
                 for participant in participants:
@@ -199,9 +203,9 @@ def gate(
                         same_stage.append(participant)
                     else:
                         receivers.append(participant)
-                sea_receiver = bool((adjacent & sea[box] & (water[box] > 0)).any())
-                crest_nodes = (np.argwhere(contact) + [r0, c0]).tolist()
-                if receivers and (contact & edge[box]).any():
+                sea_receiver = bool((adjacent & sea & (water > 0)).any())
+                crest_nodes = np.argwhere(contact).tolist()
+                if receivers and (contact & edge).any():
                     reasons.append("crest_has_both_receiving_reach_and_map_edge")
                 elif not receivers and sea_receiver and round(sea_level * Q) < stage:
                     outlet = {
@@ -220,7 +224,7 @@ def gate(
                         "crest_nodes": crest_nodes,
                         "same_stage_peer_reaches": same_stage,
                     }
-                elif not receivers and (contact & edge[box]).any():
+                elif not receivers and (contact & edge).any():
                     outlet = {
                         "kind": "regulated_map_edge",
                         "receiver": None,

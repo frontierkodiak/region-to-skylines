@@ -340,7 +340,7 @@
     "tools/map-factory/capability-evidence/pl1072-water/water-risk-model.json": "e3bcba51880755724812a665c1d3a5363abf8b888339e4fca417492a0559d5a0",
     "tools/map-factory/capability-evidence/pl1072-water/run_water_panel.py": "b9e49395924cba456faba0fe714519b9589695e969a2f92576d0497c38608ef7",
     "tools/map-factory/capability-evidence/pl1072-water/stage_water_panel.py": "f2450cddf2eba44440846e658acaff3b4b46ad0bde81ad7b9243921ebbc523e5",
-    "capabilities.json": "09d1a923d4c5e5657409d20114bd115af1b62c8a57197a26f668821078610985",
+    "capabilities.json": "fb4ac5cdb9e86c73b4d5d1fea3e0922ffdd28777abb933caa6b711314196cafc",
     "capability-evidence.js": "5bb63ed6667533d92ac88590db1929f8705d7a96709057d35af12e83baf3d394",
     "capability-evidence-worker.js": "5a819e45f0c610c6dca99bb34be94cf07c7773c237108469ab956649125e0276",
     "capability-inputs.js": "f79fc038a3a27347e5c732f5aa0c585be27a5352292197927b48b1504bf0fa1e",
@@ -696,8 +696,8 @@
     "tools/map-factory/capability-evidence/outside-readiness-stock-v2-raw/readiness-result.json.gz": "6300d3f4e9c8eee9c315f3c919cfbe0182deed138214ac88d63f6c037b092f2e",
     "tools/map-factory/capability-evidence/outside-readiness-stock-v2-raw/stock-1/auditor-receipt.json.gz": "aa185d11eb7d9b9c1af7782beb4f54d093547623e170764cee34644eff79f00d",
     "tools/map-factory/capability-evidence/outside-readiness-stock-v2-raw/stock-2/auditor-receipt.json.gz": "c37d2533c970bca57761bdf201b5a8cf4027eccc3867a46b95a71cada1161eea",
-    "tools/map-factory/crp.py": "78d48042e65dcadfdece36f087f0b4e8ba7d91c6e322458b3f7929d05f6378d1",
-    "tools/map-factory/at_rest_gate.py": "2e17b09f404c8754403beaa29e8f08e67d1d378a1b2bb743c5b0c60adc5ac728",
+    "tools/map-factory/crp.py": "9a3bf882a7774954401337d532f0fdb5cef7f763b59510a2799f8a3393a5f24f",
+    "tools/map-factory/at_rest_gate.py": "88638fbf4deb8d560f7d97f1c102cee8e2dfba529005dc13b4853241a6f44c48",
     "tools/map-factory/at_rest_water.py": "3f1984737cdb653e1a88a329bcf4fb01a465f7ef749fc52aafceb3568e5291bc",
     "tools/map-factory/fixtures/baseline-writer/crp.py": "2275bf3670f8f15ac9031e07b708121344507f6ddfa5cf1536c4d9c5c1c0a8f8",
     "tools/map-factory/fixtures/contracts/pl1119-capability-ui-v1/baseline/adoption-before-at-rest.json": "11c241f495a2acb03e3e75297b02659a968dc847e8ff011a8ea72d0df4159f4e"
@@ -708,7 +708,7 @@
     "reason": "The lead explicitly approved rebinding obsolete construction dependencies. Current hashes now bind the at-rest exporter; the old CRP writer is retained for historical fixture checks, with all old native results/thresholds/certificates unchanged. Active Start/Water models remain unscored, not new native promises.",
     "previous_adoption_sha256": "11c241f495a2acb03e3e75297b02659a968dc847e8ff011a8ea72d0df4159f4e",
     "historical_crp_sha256": "2275bf3670f8f15ac9031e07b708121344507f6ddfa5cf1536c4d9c5c1c0a8f8",
-    "new_crp_sha256": "78d48042e65dcadfdece36f087f0b4e8ba7d91c6e322458b3f7929d05f6378d1",
+    "new_crp_sha256": "9a3bf882a7774954401337d532f0fdb5cef7f763b59510a2799f8a3393a5f24f",
     "frozen_holdout_package_sha256": "024bd28abb5836d1667fcdac5488d08d2008472dec73930fba37dcc007ce8c57",
     "previous_adoption_file": "contracts/pl1119-capability-ui-v1/baseline/adoption-before-at-rest.json"
   }

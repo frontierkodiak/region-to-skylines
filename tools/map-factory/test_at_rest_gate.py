@@ -8,6 +8,23 @@ from at_rest_water import drop_failed, keeper, merged_proposal, reach_proposal
 
 
 class AtRestGateTests(unittest.TestCase):
+    def test_weir_receiver_outside_body_crop_is_checked_on_full_heightmap(self):
+        terrain = np.full((49, 81), 44.0)
+        water = np.zeros_like(terrain)
+        upper = np.zeros_like(terrain, dtype=bool)
+        upper[10:22, 50:70] = True
+        lower = np.zeros_like(upper)
+        lower[25:37, 10:30] = True
+        terrain[upper], water[upper] = 8, 32
+        terrain[lower], water[lower] = 4, 32
+        terrain[20:22, 30:50] = 40
+        terrain[20:25, 28:30] = 40
+        result = gate(terrain, water, [keeper(lower, 36 * 64)])
+        self.assertTrue(result["pass"], result)
+        upper_body = next(b for b in result["bodies"] if b["surface_m"] == 40)
+        self.assertEqual(upper_body["outlet"]["kind"], "weir")
+        self.assertGreater(len(upper_body["outlet"]["crest_nodes"]), 20)
+
     def test_two_equal_stage_branches_share_one_lower_receiving_reach(self):
         terrain = np.full((49, 65), 44.0)
         water = np.zeros_like(terrain)

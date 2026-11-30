@@ -414,6 +414,10 @@ def write_map(
                 captured_sea[:] = False
             if not np.array_equal(declared_sea, captured_sea):
                 raise ValueError("Sea exemption differs from captured ocean geometry")
+            if captured_sea.any() and round(hydro["sea_level_m"] * 64) != round(
+                geometry["seaLevel"] * 64
+            ):
+                raise ValueError("Sea level differs from the captured sea construction")
             reference = np.fromfile(
                 hydrology.parent / "at-rest-original.u16", "<u2"
             ).reshape(1081, 1081)
