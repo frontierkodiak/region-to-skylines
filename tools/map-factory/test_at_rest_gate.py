@@ -1,12 +1,35 @@
 import unittest
 
 import numpy as np
+from scipy import ndimage
 
 from at_rest_gate import gate
 from at_rest_water import drop_failed, keeper, merged_proposal, reach_proposal
 
 
 class AtRestGateTests(unittest.TestCase):
+    def test_diagonal_major_river_keeps_a_connected_stepped_water_chain(self):
+        axis = np.zeros((97, 97), dtype=bool)
+        np.fill_diagonal(axis, True)
+        corridor = ndimage.binary_dilation(axis, structure=np.ones((9, 9)))
+        rows, cols = np.indices(axis.shape)
+        original = np.full(axis.shape, 400 * 64, dtype=np.int32)
+        original[corridor] = np.rint((100 + 0.5 * (rows + cols))[corridor] * 64).astype(
+            np.int32
+        )
+        mask = corridor.copy()
+        mask[[0, -1], :] = False
+        mask[:, [0, -1]] = False
+        proposal, reason = reach_proposal(original, mask, np.zeros_like(mask), True)
+        self.assertIsNone(reason)
+        terrain, water, sources = proposal
+        result = gate(
+            terrain / 64, water / 64, sources, original_heightmap=original / 64
+        )
+        self.assertTrue(result["pass"], result)
+        self.assertGreater(np.count_nonzero(water[axis]), len(water) // 2)
+        self.assertGreater(len(result["bodies"]), 1)
+
     def test_long_rising_valley_splits_into_cut_bounded_weir_reaches(self):
         original = np.full((49, 161), 300 * 64, dtype=np.int32)
         mask = np.zeros_like(original, dtype=bool)

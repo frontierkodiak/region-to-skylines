@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "scope": "Capability checks, four retained exact-context path certificates, one reviewed directed-rail evidence study, three accepted rail research publications and one accepted outside-connection query-model publication, one accepted outside-stock and budget publication and one accepted outside-readiness stopped-control study; automatic plane entries added; other physical writers and historical native qualification unchanged",
+  "scope": "Capability checks and retained transport studies; automatic plane entries retained; at-rest water replaces inland construction and retains mapped sea. Historical native qualification is unchanged and does not qualify at-rest exports.",
   "plane_writer": {
     ".gitattributes": {
       "historical_file": "contracts/pl1119-capability-ui-v1/baseline/.gitattributes",
       "historical_sha256": "6d1cb43ddb4a86e06e8509ed0e0b0ba2919be0cf84451006302f59f375de88e7",
-      "current_sha256": "4f31a7f4f07c735a54b91176a0a521538d5ffbb24affbe44648ddb6e64ab8025"
+      "current_sha256": "614ba8cfedcb55c2c90c9dfb8577565eaa218c1d36ca5c3adde6e91ac3b87f49"
     },
     "mapgen.js": {
       "historical_file": "contracts/pl1119-capability-ui-v1/baseline/mapgen.js",
       "historical_sha256": "e3b99ce463519821b6a82012d8ff44a7493c4c0b76aef1ea126a58740ce80de3",
-      "current_sha256": "9914c6f923e27aa29259637e865bd573154f89c45b1163c2d3bcc3d524532bc5"
+      "current_sha256": "ddfe5ce4297ffb1bc9718f62526a37e99e36808b2b20ae7b4e0c302ab6b5ae97"
     },
     "tools/map-factory/generate.py": {
       "historical_file": "contracts/pl1119-capability-ui-v1/baseline/generate.py",
@@ -65,7 +65,7 @@
     },
     "package.json": {
       "file": "contracts/pl1119-capability-ui-v1/baseline/package.json",
-      "current_sha256": "5ab37460a483b6a9408f3b60b44c28ffdbae40dc4e6d440420b997753400a163"
+      "current_sha256": "3051011db521228bdca77dc2332d7665097dea3b5d27ddc9f1f4d83048ce7079"
     },
     "style.css": {
       "file": "contracts/pl1119-capability-ui-v1/baseline/style.css",
@@ -83,9 +83,9 @@
     "vegetation-data/boston.json": "5373f844ccb3f09b74a7711421270a1be5f490fa577ea2c103b8ed309a24543e",
     "tools/map-factory/real_roads.py": "f2a0db7f46ff9224676b5ff5d5c53e29471dcfca94e9a4e7974ba550645a10d1",
     "tools/map-factory/fixtures/contracts/pl1119-capability-ui-v1/baseline/real_roads.py": "917ce28f11877c8120041cecad357e0bf7d7e7e67ecb6b650a0c9c20e62bb344",
-    ".gitattributes": "4f31a7f4f07c735a54b91176a0a521538d5ffbb24affbe44648ddb6e64ab8025",
+    ".gitattributes": "614ba8cfedcb55c2c90c9dfb8577565eaa218c1d36ca5c3adde6e91ac3b87f49",
     "tools/map-factory/fixtures/contracts/pl1119-capability-ui-v1/baseline/.gitattributes": "6d1cb43ddb4a86e06e8509ed0e0b0ba2919be0cf84451006302f59f375de88e7",
-    "mapgen.js": "9914c6f923e27aa29259637e865bd573154f89c45b1163c2d3bcc3d524532bc5",
+    "mapgen.js": "ddfe5ce4297ffb1bc9718f62526a37e99e36808b2b20ae7b4e0c302ab6b5ae97",
     "tools/map-factory/generate.py": "5a76b5dc10927b592b8d16f6a88ceafed65cb7b3a7a469bc21698d28997b8346",
     "tools/map-factory/network_writer.py": "3760363310082b920927183fbf23330e1f4de10a03c463ca2e41be2b58f133e8",
     "tools/map-factory/netcodec.py": "1312689a3b4149b045128e625cf486ac97f26fb5c329a4bedb11b423129d4512",
@@ -340,7 +340,7 @@
     "tools/map-factory/capability-evidence/pl1072-water/water-risk-model.json": "e3bcba51880755724812a665c1d3a5363abf8b888339e4fca417492a0559d5a0",
     "tools/map-factory/capability-evidence/pl1072-water/run_water_panel.py": "b9e49395924cba456faba0fe714519b9589695e969a2f92576d0497c38608ef7",
     "tools/map-factory/capability-evidence/pl1072-water/stage_water_panel.py": "f2450cddf2eba44440846e658acaff3b4b46ad0bde81ad7b9243921ebbc523e5",
-    "capabilities.json": "0d1dcb791f0878d2a35e48a03e9fee0e4c3d18dc72edb9373c9d0e7a1535c729",
+    "capabilities.json": "fcfd4747c7e0697331d489c3ba7125bb88b36ddfe3b537d17b0bc75e39368f4b",
     "capability-evidence.js": "5bb63ed6667533d92ac88590db1929f8705d7a96709057d35af12e83baf3d394",
     "capability-evidence-worker.js": "5a819e45f0c610c6dca99bb34be94cf07c7773c237108469ab956649125e0276",
     "capability-inputs.js": "f79fc038a3a27347e5c732f5aa0c585be27a5352292197927b48b1504bf0fa1e",
@@ -695,6 +695,21 @@
     "tools/map-factory/capability-evidence/outside-readiness-stock-v2-raw/drivers/stock-2/driver-launch.json.gz": "4a67fc09da6ae99ab6dfd2444d030e05feb2137ea57d8024c62a12ca2465e1e0",
     "tools/map-factory/capability-evidence/outside-readiness-stock-v2-raw/readiness-result.json.gz": "6300d3f4e9c8eee9c315f3c919cfbe0182deed138214ac88d63f6c037b092f2e",
     "tools/map-factory/capability-evidence/outside-readiness-stock-v2-raw/stock-1/auditor-receipt.json.gz": "aa185d11eb7d9b9c1af7782beb4f54d093547623e170764cee34644eff79f00d",
-    "tools/map-factory/capability-evidence/outside-readiness-stock-v2-raw/stock-2/auditor-receipt.json.gz": "c37d2533c970bca57761bdf201b5a8cf4027eccc3867a46b95a71cada1161eea"
+    "tools/map-factory/capability-evidence/outside-readiness-stock-v2-raw/stock-2/auditor-receipt.json.gz": "c37d2533c970bca57761bdf201b5a8cf4027eccc3867a46b95a71cada1161eea",
+    "tools/map-factory/crp.py": "78c974118b03f64e4bea8b2edbd60f5dd2890f0463faf062f8927ff0c1b71d58",
+    "tools/map-factory/at_rest_gate.py": "e99a7d87e8d21f33f6538d1e488bd0dabef9866f94acfc27d0f22d733544e5f8",
+    "tools/map-factory/at_rest_water.py": "3f1984737cdb653e1a88a329bcf4fb01a465f7ef749fc52aafceb3568e5291bc",
+    "tools/map-factory/fixtures/baseline-writer/crp.py": "2275bf3670f8f15ac9031e07b708121344507f6ddfa5cf1536c4d9c5c1c0a8f8",
+    "tools/map-factory/fixtures/contracts/pl1119-capability-ui-v1/baseline/adoption-before-at-rest.json": "11c241f495a2acb03e3e75297b02659a968dc847e8ff011a8ea72d0df4159f4e"
+  },
+  "water_rebinding": {
+    "issue": "PL-1191",
+    "authorizing_comment": "01a22a6f-b645-7883-8aba-8281eb0dfe95",
+    "reason": "The lead explicitly approved rebinding obsolete construction dependencies. Current hashes now bind the at-rest exporter; the old CRP writer is retained for historical fixture checks, with all old native results/thresholds/certificates unchanged. Active Start/Water models remain unscored, not new native promises.",
+    "previous_adoption_sha256": "11c241f495a2acb03e3e75297b02659a968dc847e8ff011a8ea72d0df4159f4e",
+    "historical_crp_sha256": "2275bf3670f8f15ac9031e07b708121344507f6ddfa5cf1536c4d9c5c1c0a8f8",
+    "new_crp_sha256": "78c974118b03f64e4bea8b2edbd60f5dd2890f0463faf062f8927ff0c1b71d58",
+    "frozen_holdout_package_sha256": "024bd28abb5836d1667fcdac5488d08d2008472dec73930fba37dcc007ce8c57",
+    "previous_adoption_file": "contracts/pl1119-capability-ui-v1/baseline/adoption-before-at-rest.json"
   }
 }

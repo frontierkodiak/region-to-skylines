@@ -11,7 +11,8 @@ from stock_water import raster
 from surface_water import surface_geometry
 
 SPACING = 16
-REACH_CELLS = 16
+MIN_REACH_CELLS = 32
+MAX_REACH_CELLS = 256
 DESIGN_DEPTH_Q = 32 * Q
 KEEPER_SETTING = 128 / 65535
 
@@ -34,11 +35,13 @@ def keeper(mask, stage_q):
     }
 
 
-def edge_crest(mask, original):
+def edge_crest(mask, original, stage_q=None):
     edge = np.zeros_like(mask)
     edge[[0, -1], :] = True
     edge[:, [0, -1]] = True
     contacts = ndimage.binary_dilation(mask, FOUR) & edge
+    if stage_q is not None:
+        contacts &= (original >= stage_q) & (original - stage_q <= 80 * Q)
     labels, count = ndimage.label(contacts, EIGHT)
     if not count:
         return np.zeros_like(mask)
@@ -60,7 +63,7 @@ def carve(original, mask, stage_q, terrain, water):
 
 
 def reach_proposal(original, mask, lake, wants_edge, sea=None, sea_stage=None):
-    """Cut-bounded 256m reaches, joined by two-cell dry weirs."""
+    """Terrain-split reaches, joined by two-cell dry weirs."""
     sea = np.zeros_like(mask) if sea is None else sea
     crest_edge = edge_crest(mask, original) if wants_edge else np.zeros_like(mask)
     sea_contact = mask & ndimage.binary_dilation(sea, EIGHT)
@@ -89,13 +92,38 @@ def reach_proposal(original, mask, lake, wants_edge, sea=None, sea_stage=None):
             ):
                 distance[nr, nc] = distance[r, c] + 1
                 queue.append(nr * width + nc)
-    shells = mask & (distance >= REACH_CELLS) & (distance % REACH_CELLS < 2)
+    # Start with long flat reaches; split relief that cannot fit the desired
+    # 32m depth +2m freeboard inside an80m cut budget. Minimum32 graph hops
+    # leave room for an8x8 square even across a diagonal two-cell weir.
+    intervals = []
+
+    def split(start, stop):
+        part = mask & (distance >= start) & (distance < stop)
+        relief = np.ptp(original[part]) if part.any() else 0
+        middle = ((start + stop) // 2 // MIN_REACH_CELLS) * MIN_REACH_CELLS
+        if (
+            relief > (80 - 32 - 2) * Q
+            and middle - start >= MIN_REACH_CELLS
+            and stop - middle >= MIN_REACH_CELLS
+        ):
+            split(start, middle)
+            split(middle, stop)
+        else:
+            intervals.append((start, stop))
+
+    end = int(distance[mask].max()) + 1
+    for start in range(0, end, MAX_REACH_CELLS):
+        split(start, min(end, start + MAX_REACH_CELLS))
+    band_map = np.full(mask.shape, -1, dtype=np.int32)
+    shells = np.zeros_like(mask)
+    for band, (start, stop) in enumerate(intervals):
+        band_map[mask & (distance >= start) & (distance < stop)] = band
+        if start:
+            shells |= mask & (distance >= start) & (distance < start + 2)
     labels = np.zeros_like(distance)
     levels, masks = {}, {}
-    for band in range(int(distance[mask].max()) // REACH_CELLS + 1):
-        local, count = ndimage.label(
-            mask & ~shells & (distance // REACH_CELLS == band), FOUR
-        )
+    for band in range(len(intervals)):
+        local, count = ndimage.label(mask & ~shells & (band_map == band), FOUR)
         for identity in range(1, count + 1):
             body = width_support(local == identity)
             if not body.any():
@@ -145,6 +173,17 @@ def reach_proposal(original, mask, lake, wants_edge, sea=None, sea_stage=None):
         if stages[terminal] < sea_stage:
             return None, "sea_level_above_terminal_lateral_bank_cap"
         stages[terminal] = sea_stage
+    for band in sorted(set(levels.values()), reverse=True):
+        for group in groups:
+            if levels[group[0]] == band:
+                common = min(stages[i] for i in group)
+                for i in group:
+                    stages[i] = common
+        for key in masks:
+            if levels[key] == band and key in outgoing:
+                receiver = outgoing[key]
+                if receiver != terminal or not sea_contact.any() or wants_edge:
+                    stages[receiver] = min(stages[receiver], stages[key] - 2 * Q)
     valid, refused = set(), []
     for key in sorted(masks, key=lambda i: levels[i]):
         stage = stages[key]
@@ -176,7 +215,7 @@ def reach_proposal(original, mask, lake, wants_edge, sea=None, sea_stage=None):
                 return None, "weir_cut_exceeds_80m"
             terrain[crests[key]] = stages[key]
     if wants_edge:
-        crest_edge = edge_crest(masks[terminal], original)
+        crest_edge = edge_crest(masks[terminal], original, stages[terminal])
         if not crest_edge.any() or np.any(
             original[crest_edge] - stages[terminal] > 80 * Q
         ):
@@ -199,6 +238,10 @@ def merged_proposal(original, mask, lake, wants_edge):
         return None, "surface_below_8m_native_floor"
     terrain, water = original.copy(), np.zeros_like(original)
     carve(original, mask, stage, terrain, water)
+    if wants_edge:
+        crest = edge_crest(mask, original, stage)
+        if not crest.any():
+            return None, "no_cut_bounded_edge_crest"
     terrain[crest] = stage
     if np.any(water[mask] < 8 * Q) or np.any(original - terrain > 80 * Q):
         return None, "merged_reach_exceeds_80m_cut_or_8m_depth_bounds"

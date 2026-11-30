@@ -276,6 +276,8 @@ test("UI adoption cannot hide changed live checks or rewritten historical gates"
   const read = async (name) => readFileSync(new URL("tools/map-factory/" + name, root));
   const source = async (name) => readFileSync(new URL(name, root));
   await assert.rejects(loadFixtureContract(read, async (name) => name === "capability-model.js" ? Buffer.from("changed") : source(name)), /capability source changed/);
+  await assert.rejects(loadFixtureContract(read, async (name) => name === "tools/map-factory/crp.py" ? Buffer.from("changed") : source(name)), /capability source changed/);
+  await assert.rejects(loadFixtureContract(read, async (name) => name === "tools/map-factory/fixtures/baseline-writer/crp.py" ? Buffer.from("changed") : source(name)), /capability source changed/);
   await assert.rejects(loadFixtureContract(async (name) => name.endsWith("pl1119-capability-ui-v1/baseline/build.mjs") ? Buffer.from("changed") : read(name), source), /archived gate changed/);
 });
 
