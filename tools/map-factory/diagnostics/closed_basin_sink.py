@@ -78,12 +78,16 @@ def prepare(output):
     terrain.tofile(output / "terrain.u16")
     water.tofile(output / "water.u16")
     labels.tofile(output / "body-labels.u16")
+    descriptor = json.loads((ROOT / "templates/native-corridors.json").read_text())
     hydro = {
         "map_id": "PL1191-closed-basin-sink-v1",
         "start_tile": 12,
         "sea_level_m": 0,
         "sources": sources,
         "construction": "experimental-closed-basin-sink-v1",
+        "node_positions": {
+            str(node["id"]): node["position"] for node in descriptor["nodes"]
+        },
     }
     (output / "hydrology.json").write_text(json.dumps(hydro, indent=2) + "\n")
     crp = output / (hydro["map_id"] + ".crp")

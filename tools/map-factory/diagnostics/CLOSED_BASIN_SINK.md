@@ -33,3 +33,8 @@ not grounds for moving probes or silently retrying. Analyze every body/time.
 
 Use the normal blade guard, offline check, FIFO slot and foreground teardown.
 This is a nonshipping diagnostic, not a candidate or a geographic verdict.
+
+The first preparation stopped before a package/native run because the writer
+requires its template network positions. Supply the complete original node
+position table unchanged; do not fit a route to any basin. Retain that failed
+preparation and use a fresh directory after this reader/packing correction.
