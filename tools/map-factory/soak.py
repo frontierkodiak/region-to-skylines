@@ -519,7 +519,12 @@ def main():
         type=Path,
         help="tools/cs1-harness directory; omit to stage without launching",
     )
-    parser.add_argument("--game-minutes", type=float, default=60)
+    parser.add_argument(
+        "--game-minutes",
+        type=float,
+        default=15,
+        help="Game minutes per region (default: 15); use 60 for release checks and low coast",
+    )
     parser.add_argument(
         "--prepared",
         type=Path,
