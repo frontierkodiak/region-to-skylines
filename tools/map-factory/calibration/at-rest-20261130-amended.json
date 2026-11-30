@@ -1,0 +1,297 @@
+{
+  "created_at": "2026-11-30T04:07:22.318473+00:00",
+  "method_source": "5ab03bd1da519c556c0482ce4b1370eb456653f3",
+  "rows": [
+    {
+      "square": "asheville",
+      "offline_gate": "pass",
+      "bodies_kept": 43,
+      "candidate_components_dropped": 0,
+      "candidate_components_merged": 0,
+      "final_heightmap_bodies_dropped": 0,
+      "regulators": 5,
+      "mapped_river_length": {
+        "rivers": {
+          "mapped_m": 54175.986135171064,
+          "water_m": 48970.77170624634,
+          "fraction": 0.9039202643042339
+        },
+        "rivers_and_streams": {
+          "mapped_m": 506712.97189647454,
+          "water_m": 58361.55381111407,
+          "fraction": 0.11517675103655683
+        },
+        "definition": "Unique undirected 16m-grid edges from all captured surface line rows; both endpoint cells must remain water. Raster length proxy, not surveyed or name-merged geography."
+      },
+      "water_max_cut_m": 80.0,
+      "water_max_raise_m": 0,
+      "ocean_nodes_dropped": 0,
+      "sea_wet_nodes_retained": 0,
+      "sea_max_cut_m": 0,
+      "final_inland_max_cut_m": 80.0,
+      "width_excluded_mapped_nodes": 4277,
+      "package_error": null,
+      "package_sha256": "9448206176592a4089e0bb1582574157a42bc177a195ae1fa20769bf763d976b",
+      "sea_raster_components": 0,
+      "refused_stepped_reaches_in_retained_networks": 0,
+      "body_list_sha256": "ca1aaaa0627bbe1e15dd880547c2ad0eed054cf4d33a3597946435be4a9ca4ce"
+    },
+    {
+      "square": "innsbruck",
+      "offline_gate": "pass",
+      "bodies_kept": 22,
+      "candidate_components_dropped": 0,
+      "candidate_components_merged": 0,
+      "final_heightmap_bodies_dropped": 0,
+      "regulators": 4,
+      "mapped_river_length": {
+        "rivers": {
+          "mapped_m": 28412.34631460409,
+          "water_m": 25910.660889654846,
+          "fraction": 0.9119507626280282
+        },
+        "rivers_and_streams": {
+          "mapped_m": 277356.6810411773,
+          "water_m": 27301.052808640634,
+          "fraction": 0.09843300945971238
+        },
+        "definition": "Unique undirected 16m-grid edges from all captured surface line rows; both endpoint cells must remain water. Raster length proxy, not surveyed or name-merged geography."
+      },
+      "water_max_cut_m": 79.734375,
+      "water_max_raise_m": 0,
+      "ocean_nodes_dropped": 0,
+      "sea_wet_nodes_retained": 0,
+      "sea_max_cut_m": 0,
+      "final_inland_max_cut_m": 79.734375,
+      "width_excluded_mapped_nodes": 5267,
+      "package_error": null,
+      "package_sha256": "3ff594dcb14562040c64cf2610ede1934c149a640d389ab8d0319b3a32a2307b",
+      "sea_raster_components": 0,
+      "refused_stepped_reaches_in_retained_networks": 0,
+      "body_list_sha256": "3a90a38f50f81b7edc03e00fe20227b18a28dbabebf6d935fa917380d7976368"
+    },
+    {
+      "square": "rio",
+      "offline_gate": "pass",
+      "bodies_kept": 18,
+      "candidate_components_dropped": 20,
+      "candidate_components_merged": 20,
+      "final_heightmap_bodies_dropped": 0,
+      "regulators": 10,
+      "mapped_river_length": {
+        "rivers": {
+          "mapped_m": 43812.89118835613,
+          "water_m": 21768.73996669342,
+          "fraction": 0.4968569609594438
+        },
+        "rivers_and_streams": {
+          "mapped_m": 66477.82624799013,
+          "water_m": 22197.99480068936,
+          "fraction": 0.3339157739286111
+        },
+        "definition": "Unique undirected 16m-grid edges from all captured surface line rows; both endpoint cells must remain water. Raster length proxy, not surveyed or name-merged geography."
+      },
+      "water_max_cut_m": 70.515625,
+      "water_max_raise_m": 0,
+      "ocean_nodes_dropped": 0,
+      "sea_wet_nodes_retained": 510413,
+      "sea_max_cut_m": 59.15625,
+      "final_inland_max_cut_m": 70.515625,
+      "width_excluded_mapped_nodes": 4847,
+      "package_error": null,
+      "package_sha256": "6282ac71775de6fc31df05d79325d92f6c19ae2299e4353105d3b7dafb034eb4",
+      "sea_raster_components": 6,
+      "refused_stepped_reaches_in_retained_networks": 1,
+      "body_list_sha256": "fedd5621d898f891debf42c66774bfee3b8aa3566ac30f992d4eafb2a0b41657"
+    },
+    {
+      "square": "pittsburgh",
+      "offline_gate": "pass",
+      "bodies_kept": 51,
+      "candidate_components_dropped": 0,
+      "candidate_components_merged": 0,
+      "final_heightmap_bodies_dropped": 0,
+      "regulators": 3,
+      "mapped_river_length": {
+        "rivers": {
+          "mapped_m": 92325.73850543454,
+          "water_m": 51167.71023208783,
+          "fraction": 0.5542085128198132
+        },
+        "rivers_and_streams": {
+          "mapped_m": 262955.30152576126,
+          "water_m": 52819.121487057324,
+          "fraction": 0.2008673001859319
+        },
+        "definition": "Unique undirected 16m-grid edges from all captured surface line rows; both endpoint cells must remain water. Raster length proxy, not surveyed or name-merged geography."
+      },
+      "water_max_cut_m": 80.0,
+      "water_max_raise_m": 0,
+      "ocean_nodes_dropped": 0,
+      "sea_wet_nodes_retained": 0,
+      "sea_max_cut_m": 0,
+      "final_inland_max_cut_m": 80.0,
+      "width_excluded_mapped_nodes": 1643,
+      "package_error": null,
+      "package_sha256": "3157c6f55f5aa6b9818a7e18180974cdc2315836c5ce01d268ed02d3a016d3ec",
+      "sea_raster_components": 0,
+      "refused_stepped_reaches_in_retained_networks": 61,
+      "body_list_sha256": "6e3a60ade160e56338e53115cdcf71d300c857f575e4a633251ce8244955618f"
+    },
+    {
+      "square": "charleston",
+      "offline_gate": "pass",
+      "bodies_kept": 24,
+      "candidate_components_dropped": 4,
+      "candidate_components_merged": 9,
+      "final_heightmap_bodies_dropped": 0,
+      "regulators": 21,
+      "mapped_river_length": {
+        "rivers": {
+          "mapped_m": 103708.3659224328,
+          "water_m": 97367.15149350773,
+          "fraction": 0.9388553240375237
+        },
+        "rivers_and_streams": {
+          "mapped_m": 451476.79413456685,
+          "water_m": 125524.63489310245,
+          "fraction": 0.27803120010568844
+        },
+        "definition": "Unique undirected 16m-grid edges from all captured surface line rows; both endpoint cells must remain water. Raster length proxy, not surveyed or name-merged geography."
+      },
+      "water_max_cut_m": 80.0,
+      "water_max_raise_m": 0,
+      "ocean_nodes_dropped": 0,
+      "sea_wet_nodes_retained": 212328,
+      "sea_max_cut_m": 30.0,
+      "final_inland_max_cut_m": 80.0,
+      "width_excluded_mapped_nodes": 60777,
+      "package_error": null,
+      "package_sha256": "ea2b2501a10ba2b79e72a281ce49d7bd57b92ff58342a8af6c23b45566d8c83c",
+      "sea_raster_components": 3,
+      "refused_stepped_reaches_in_retained_networks": 0,
+      "body_list_sha256": "a2d92aa02105b60025dd4d82ed6ac28209c18a312b3f3d1eb1e07b87b7eb636b"
+    },
+    {
+      "square": "grand-canyon",
+      "offline_gate": "pass",
+      "bodies_kept": 10,
+      "candidate_components_dropped": 0,
+      "candidate_components_merged": 0,
+      "final_heightmap_bodies_dropped": 0,
+      "regulators": 1,
+      "mapped_river_length": {
+        "rivers": {
+          "mapped_m": 23485.9543956183,
+          "water_m": 6277.214428924876,
+          "fraction": 0.2672752541023411
+        },
+        "rivers_and_streams": {
+          "mapped_m": 423181.4198184614,
+          "water_m": 6889.096679918785,
+          "fraction": 0.016279298563897503
+        },
+        "definition": "Unique undirected 16m-grid edges from all captured surface line rows; both endpoint cells must remain water. Raster length proxy, not surveyed or name-merged geography."
+      },
+      "water_max_cut_m": 80.0,
+      "water_max_raise_m": 0,
+      "ocean_nodes_dropped": 0,
+      "sea_wet_nodes_retained": 0,
+      "sea_max_cut_m": 0,
+      "final_inland_max_cut_m": 80.0,
+      "width_excluded_mapped_nodes": 318,
+      "package_error": null,
+      "package_sha256": "20b20877d50d694c7a7ce19cd745319472966469516ef745802a7a32bcb0c435",
+      "sea_raster_components": 0,
+      "refused_stepped_reaches_in_retained_networks": 32,
+      "body_list_sha256": "08c3883ebd1325a772bc92eafb20f3b9b08e2b29d1973c3b4188a518e4ea9142"
+    },
+    {
+      "square": "hong-kong",
+      "offline_gate": "pass",
+      "bodies_kept": 15,
+      "candidate_components_dropped": 2,
+      "candidate_components_merged": 3,
+      "final_heightmap_bodies_dropped": 0,
+      "regulators": 14,
+      "mapped_river_length": {
+        "rivers": {
+          "mapped_m": 5055.724096916754,
+          "water_m": 3597.449926937057,
+          "fraction": 0.7115597801571036
+        },
+        "rivers_and_streams": {
+          "mapped_m": 235111.51394973687,
+          "water_m": 3757.449926937057,
+          "fraction": 0.015981564934077794
+        },
+        "definition": "Unique undirected 16m-grid edges from all captured surface line rows; both endpoint cells must remain water. Raster length proxy, not surveyed or name-merged geography."
+      },
+      "water_max_cut_m": 80.0,
+      "water_max_raise_m": 0,
+      "ocean_nodes_dropped": 0,
+      "sea_wet_nodes_retained": 445537,
+      "sea_max_cut_m": 63.171875,
+      "final_inland_max_cut_m": 80.0,
+      "width_excluded_mapped_nodes": 5504,
+      "package_error": null,
+      "package_sha256": "4f2dd60f1c7449db6c403172b90b6d49eeb197fbf89f8145a7cecf3c92af4d96",
+      "sea_raster_components": 17,
+      "refused_stepped_reaches_in_retained_networks": 1,
+      "body_list_sha256": "cee29ba30354893774f8328e5520654d61228d3167f82f160124de01d17739cf"
+    },
+    {
+      "square": "yosemite",
+      "offline_gate": "pass",
+      "bodies_kept": 5,
+      "candidate_components_dropped": 0,
+      "candidate_components_merged": 0,
+      "final_heightmap_bodies_dropped": 0,
+      "regulators": 1,
+      "mapped_river_length": {
+        "rivers": {
+          "mapped_m": 44756.42019233175,
+          "water_m": 19514.348047707634,
+          "fraction": 0.43601226290772654
+        },
+        "rivers_and_streams": {
+          "mapped_m": 276260.67410876375,
+          "water_m": 21119.36738369139,
+          "fraction": 0.07644724480537791
+        },
+        "definition": "Unique undirected 16m-grid edges from all captured surface line rows; both endpoint cells must remain water. Raster length proxy, not surveyed or name-merged geography."
+      },
+      "water_max_cut_m": 80.0,
+      "water_max_raise_m": 0,
+      "ocean_nodes_dropped": 0,
+      "sea_wet_nodes_retained": 0,
+      "sea_max_cut_m": 0,
+      "final_inland_max_cut_m": 80.0,
+      "width_excluded_mapped_nodes": 480,
+      "package_error": null,
+      "package_sha256": "f3d26b4296a06a09dfcaebedcd1c08693c477bc422775ea1d7e82d9509424581",
+      "sea_raster_components": 0,
+      "refused_stepped_reaches_in_retained_networks": 36,
+      "body_list_sha256": "5fc9054e30f68f3d633179d2b1089744b8024fddb98edc93d6134e36b5c7a203"
+    }
+  ],
+  "holdout": {
+    "package_sha256": "024bd28abb5836d1667fcdac5488d08d2008472dec73930fba37dcc007ce8c57",
+    "prepared_files_unchanged": 14,
+    "rebuilt": false,
+    "native_run": false
+  },
+  "scope": "Offline development only. Kept counts are inland reaches; dropped counts are whole candidate networks after width filtering. Refused subreaches remain in each source plan. Length is the unchanged native-grid source-edge proxy, not surveyed arc length. No native qualification.",
+  "verification": {
+    "cpython_behavior_tests": 14,
+    "pyodide_behavior_tests": 14,
+    "repository_tests": {
+      "passed": 181,
+      "failed": 0
+    },
+    "historical_packages_byte_identical": 10,
+    "clean_build": "pass",
+    "current_asheville_browser_cpython_package_identical": true,
+    "negative_packer_mutations_rejected": 3
+  }
+}

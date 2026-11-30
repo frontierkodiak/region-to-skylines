@@ -1,3 +1,5 @@
+> Development results below are historical. See [the amended offline result](AT_REST_AMENDED_RESULTS.md) for restored sea, the80m cut cap and green tests/build. The original Andean holdout remains frozen.
+
 # At-rest water: offline result and native block
 
 The six lead rules are quoted verbatim in `tools/map-factory/AT_REST_WATER.md` (under `source/` in the packet). Construction source: `4fa80c969f86bcdebfaa02c620720e76c584d14b`, from PR111 base `792d8967538e7c7b6da56e0d00a684866d90d4df`.
