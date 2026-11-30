@@ -3210,3 +3210,14 @@ and a read-only check of the frozen Andean metadata pass. No water threshold,
 old report, map byte, guard or native observation was changed by that fix;
 no additional game run is needed for it. This journal/fix follows collection,
 so the native observation is not claimed on the later commit.
+
+## 2026-11-30 — PL-1191 four one-factor holdout sink variants
+Actual native runtime: `262438910f1fe2448192ec0b894344b890e903cd`; own fresh build/staged DLL `7110fbe740027e1de93840205899c0cecbe4214fdb9fe0ea805a49b1bb7a66b1`. Normal Steam/offline/FIFO guard, blade disposable install only. This journal follows all four collected runs; exporter and original holdout unchanged.
+|Variant|Game min|Soak wall s|Board peak MiB|Game menu MiB|Peak W/°C|Volume Δ|
+|---|---:|---:|---:|---:|---|---:|
+|a-no-sources|15.037|252.0|10821|1576|131.39/47|-10.423%|
+|b-keepers-x100|15.098|257.8|10821|1576|132.65/49|-5.235%|
+|c-shallow-large|15.097|255.6|10821|1576|131.87/48|-36.920%|
+|d-split-body3|15.129|255.1|10821|1594|129.93/47|-9.926%|
+
+All four fail ±1% volume/no-surface-drop. Board peaks include 8,176 MiB of existing shared use; game VRAM is the measured menu sample, not an inferred peak. Existing 200 W limit unchanged. Every cleanup has no game/Steam/unit and the queue is free. Full 16-capture traces, guard receipts, floor changes, runtime errors and volume rates remain in the issue evidence. No source or guard change followed measurement.
