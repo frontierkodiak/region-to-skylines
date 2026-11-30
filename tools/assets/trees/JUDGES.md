@@ -20,8 +20,12 @@ blind pairs as the external check. Do not use BioCLIP or DINO genus scores
 as fitness on this bench. No CMA-ES was started, as explicitly instructed.
 November 30 adds measured-trait scores for all 21 retained trees and an
 eight-pair phone pack: see `observations/measured-fitness/REPORT.md`.
-Whole-crown/mask QA is now recorded; teacher answers and calibration remain
-pending. No optimisation or pipeline acceptance follows from these scores.
+Whole-crown/mask QA is recorded. Caleb's answers are now audited in
+`observations/measured-fitness/TEACHER.md`: shape agrees on 5/6 decisive
+preferences, gap 4/6, colour 2/6, and existing total 6/6. The two ties are
+excluded. These selected, repeated comparisons do not establish validation
+accuracy. No weights fitted, optimisation or pipeline acceptance; wait for
+the dispatcher.
 
 **Later November 26 direction: native ranking supersedes naming.** Capture
 the three available Workshop assets (Elm and both lindens) singly in one

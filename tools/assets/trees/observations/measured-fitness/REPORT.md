@@ -1,5 +1,9 @@
 # Measured traits and eight blind pairs — November 30
 
+**Update:** Caleb's answers are decoded in [TEACHER.md](TEACHER.md).
+The reply box is repaired, with editable text and no-preference choices.
+The original scoring/publication receipts below remain historical evidence.
+
 [Phone sheet](https://blade.tailc29f0.ts.net/shelf/pl1328-tree-pairs-v1/).
 Answer in one issue comment: `1A 2B 3A …`. Read the score table **after** choosing.
 
@@ -100,8 +104,9 @@ images, no overflow, 44-pixel option labels, answer changes, persistence,
 copy/fallback and no browser errors. Live HTTPS files were checked against
 the frozen release. No browser/container/service was left running.
 
-Caleb's choices are still pending; no judge-agreement or accepted-pipeline
-claim follows from these scores. No CMA-ES. B/C native acceptance and full
+At initial publication Caleb's choices were pending; the later teacher
+agreement audit is in `TEACHER.md`, not a pipeline acceptance. No CMA-ES.
+B/C native acceptance and full
 cost/yield gates remain open. `usage.json` records QA tokens, not an invented
 dollar figure; unreceipted failed-call usage and agent/review allocation are
 explicitly unknown.

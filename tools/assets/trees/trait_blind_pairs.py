@@ -85,6 +85,24 @@ def choose_pairs(rows):
     return selected
 
 
+def write_page(out, cards, pack_id):
+    """Write anonymous controls without touching the pair order or image pixels."""
+    (out / "index.html").write_text(
+        """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Eight tree pairs</title><link rel="stylesheet" href="app.css?v=2"><script src="app.js?v=2" defer></script></head><body><main><header><h1>Eight tree pairs</h1><p>Pick a tree or No preference for each pair. Reply in one comment, like <code>1A 2B 3= …</code>.</p></header>"""
+        + "".join(cards)
+        + """<footer><label for="reply">Your reply</label><textarea id="reply" rows="2" spellcheck="false" autocapitalize="characters" placeholder="1A 2B 3= …"></textarea><button id="copy" type="button" disabled>Copy answers</button><p id="status" aria-live="polite"></p></footer></main></body></html>"""
+    )
+    (out / "app.css").write_text(
+        """*{box-sizing:border-box}body{margin:0;background:#f4f2eb;color:#20312b;font:17px/1.45 system-ui,-apple-system,sans-serif}main{max-width:760px;margin:auto;padding:24px 14px 48px}h1{font-size:32px;line-height:1.1;letter-spacing:-.04em;margin:0 0 12px}header{margin-bottom:28px}section{margin:0 0 30px;padding:18px 12px;background:#fff;border:1px solid #dddcd4;border-radius:12px}h2{font-size:18px;line-height:1.4;margin:0 0 14px;font-weight:550}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.option{appearance:none;padding:0;border:3px solid transparent;background:#f4f2eb;color:inherit;border-radius:7px;overflow:hidden;font:inherit;cursor:pointer;min-width:0}.option img{display:block;width:100%;height:auto}.option span{display:block;min-height:44px;padding:9px;font-weight:650}.tie{font:inherit;min-height:44px;width:100%;margin-top:10px;border:2px solid #dddcd4;border-radius:7px;background:#f4f2eb;color:inherit;cursor:pointer}.tie[aria-pressed=true],.option[aria-pressed=true]{border-color:#246b4e;background:#d9eadf}.option:focus-visible,button:focus-visible{outline:3px solid #ad633d;outline-offset:3px}footer{padding:14px 4px}footer label{font-weight:600}textarea{display:block;width:100%;resize:vertical;font:18px/1.5 ui-monospace,monospace;padding:12px;margin:8px 0 12px;background:white;border:1px solid #bbb;border-radius:6px}#copy{font:inherit;min-height:48px;width:100%;border:0;border-radius:6px;background:#246b4e;color:white;padding:12px}#copy:disabled{background:#8c9790}#status{min-height:24px;margin:8px 0}code{font-size:.95em}@media(min-width:600px){main{padding:40px 24px}section{padding:22px}.pair{gap:16px}h2{font-size:20px}}"""
+    )
+    (out / "app.js").write_text(
+        Path(__file__)
+        .with_name("trait_pairs.js")
+        .read_text()
+        .replace("PACK_ID", pack_id)
+    )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("measurements", type=Path)
@@ -162,7 +180,7 @@ def main():
                 f'''<button class="option" data-pair="{number}" data-answer="{letter.upper()}" aria-label="Pair {number}, {letter.upper()}" aria-pressed="false"><img src="p{number:02d}-{letter}.png" width="220" height="240" loading="lazy" decoding="async" alt="Tree {letter.upper()}"><span>{letter.upper()}</span></button>'''
                 for letter in ("a", "b")
             )
-            + "</div></section>"
+            + f'</div><button class="tie" data-pair="{number}" data-answer="=" aria-label="Pair {number}, no preference" aria-pressed="false">No preference</button></section>'
         )
     pack_id = hashlib.sha256(
         json.dumps(
@@ -183,19 +201,7 @@ def main():
             indent=2,
         )
     a.decoder.chmod(0o600)
-    (a.out / "index.html").write_text(
-        """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Eight tree pairs</title><link rel="stylesheet" href="app.css"><script src="app.js" defer></script></head><body><main><header><h1>Eight tree pairs</h1><p>Pick A or B for each pair. Reply in one comment, like <code>1A 2B 3A …</code>.</p></header>"""
-        + "".join(cards)
-        + """<footer><label for="reply">Your reply</label><textarea id="reply" readonly rows="2"></textarea><button id="copy" type="button" disabled>Copy answers</button><p id="status" aria-live="polite"></p></footer></main></body></html>"""
-    )
-    (a.out / "app.css").write_text(
-        """*{box-sizing:border-box}body{margin:0;background:#f4f2eb;color:#20312b;font:17px/1.45 system-ui,-apple-system,sans-serif}main{max-width:760px;margin:auto;padding:24px 14px 48px}h1{font-size:32px;line-height:1.1;letter-spacing:-.04em;margin:0 0 12px}header{margin-bottom:28px}section{margin:0 0 30px;padding:18px 12px;background:#fff;border:1px solid #dddcd4;border-radius:12px}h2{font-size:18px;line-height:1.4;margin:0 0 14px;font-weight:550}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.option{appearance:none;padding:0;border:3px solid transparent;background:#f4f2eb;color:inherit;border-radius:7px;overflow:hidden;font:inherit;cursor:pointer;min-width:0}.option img{display:block;width:100%;height:auto}.option span{display:block;min-height:44px;padding:9px;font-weight:650}.option[aria-pressed=true]{border-color:#246b4e;background:#d9eadf}.option:focus-visible,button:focus-visible{outline:3px solid #ad633d;outline-offset:3px}footer{padding:14px 4px}footer label{font-weight:600}textarea{display:block;width:100%;resize:vertical;font:18px/1.5 ui-monospace,monospace;padding:12px;margin:8px 0 12px;background:white;border:1px solid #bbb;border-radius:6px}#copy{font:inherit;min-height:48px;width:100%;border:0;border-radius:6px;background:#246b4e;color:white;padding:12px}#copy:disabled{background:#8c9790}#status{min-height:24px;margin:8px 0}code{font-size:.95em}@media(min-width:600px){main{padding:40px 24px}section{padding:22px}.pair{gap:16px}h2{font-size:20px}}"""
-    )
-    (a.out / "app.js").write_text(
-        """const key="eight-tree-pairs-PACK_ID";let picks={};try{picks=JSON.parse(localStorage.getItem(key)||"{}")}catch{}const options=[...document.querySelectorAll(".option")],reply=document.querySelector("#reply"),copy=document.querySelector("#copy"),status=document.querySelector("#status");function update(){options.forEach(b=>b.setAttribute("aria-pressed",String(picks[b.dataset.pair]===b.dataset.answer)));reply.value=Array.from({length:8},(_,i)=>`${i+1}${picks[i+1]||"?"}`).join(" ");copy.disabled=Object.keys(picks).filter(k=>picks[k]==="A"||picks[k]==="B").length!==8}options.forEach(b=>b.onclick=()=>{picks[b.dataset.pair]=b.dataset.answer;try{localStorage.setItem(key,JSON.stringify(picks))}catch{}status.textContent="";update()});copy.onclick=async()=>{try{await navigator.clipboard.writeText(reply.value);status.textContent="Copied"}catch{reply.focus();reply.select();status.textContent="Select and copy your reply above"}};update();"""
-    )
-    js_path = a.out / "app.js"
-    js_path.write_text(js_path.read_text().replace("PACK_ID", pack_id))
+    write_page(a.out, cards, pack_id)
     print(
         json.dumps(
             {

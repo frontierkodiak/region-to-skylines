@@ -154,8 +154,11 @@ reconstruction of the revised mask; this caveat stays explicit.
 
 November 30: measured shape/gap/colour scores now cover 21 retained trees
 at close/gameplay distance. The eight anonymous phone pairs are published;
-see `observations/measured-fitness/REPORT.md`. Await Caleb's answer comment
-before reweighting. No CMA-ES, new trees or native slot in this increment.
+see `observations/measured-fitness/REPORT.md`. Caleb's answers are decoded in
+`observations/measured-fitness/TEACHER.md`: shape 5/6, gap 4/6, colour 2/6,
+existing total 6/6 decisive preferences; two ties excluded. Workshop result
+is 1–1. Reply text entry and no-preference controls are fixed on the same
+sheet. No reweighting or CMA-ES: wait for the dispatcher, not another Caleb read.
 
 Independent review concerns the tooling and inconclusive experiment, not an
 approved regional palette or a <$5 asset claim. Botanical identity, best-supply

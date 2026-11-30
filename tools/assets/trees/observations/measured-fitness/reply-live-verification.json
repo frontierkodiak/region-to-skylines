@@ -1,0 +1,69 @@
+{
+  "url": "https://blade.tailc29f0.ts.net/shelf/pl1328-tree-pairs-v1/",
+  "results": [
+    {
+      "engine": "chromium",
+      "width": 390,
+      "typing": true,
+      "directEntry": true,
+      "ties": true,
+      "persistence": true,
+      "duplicateRejected": true,
+      "buttonSync": true,
+      "clipboardDeniedFallback": true,
+      "images": 16,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "width": 320,
+      "typing": true,
+      "directEntry": true,
+      "ties": true,
+      "persistence": true,
+      "duplicateRejected": true,
+      "buttonSync": true,
+      "clipboardDeniedFallback": true,
+      "images": 16,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "storageDisabledEntry": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "typing": true,
+      "directEntry": true,
+      "ties": true,
+      "persistence": true,
+      "duplicateRejected": true,
+      "buttonSync": true,
+      "clipboardDeniedFallback": true,
+      "images": 16,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "typing": true,
+      "directEntry": true,
+      "ties": true,
+      "persistence": true,
+      "duplicateRejected": true,
+      "buttonSync": true,
+      "clipboardDeniedFallback": true,
+      "images": 16,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "storageDisabledEntry": true
+    }
+  ]
+}

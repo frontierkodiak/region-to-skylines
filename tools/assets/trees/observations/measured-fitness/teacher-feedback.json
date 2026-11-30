@@ -1,0 +1,163 @@
+{
+  "decisive_pairs": 6,
+  "no_preference_pairs": 2,
+  "agreements": {
+    "shape": 5,
+    "gap": 4,
+    "colour": 2,
+    "total": 6
+  },
+  "workshop": [
+    {
+      "genus": "Tilia",
+      "preference": "workshop"
+    },
+    {
+      "genus": "Ulmus",
+      "preference": "ours"
+    }
+  ],
+  "pairs": [
+    {
+      "pair": 1,
+      "category": "disagreement",
+      "answer": "B",
+      "delta_A_minus_B": {
+        "shape": -13.576701129276266,
+        "gap": -37.6808725560137,
+        "colour": 6.751382784279045,
+        "total": -14.83539696700364
+      },
+      "predictions": {
+        "shape": "B",
+        "gap": "B",
+        "colour": "A",
+        "total": "B"
+      }
+    },
+    {
+      "pair": 2,
+      "category": "disagreement",
+      "answer": "B",
+      "delta_A_minus_B": {
+        "shape": -43.43008984196978,
+        "gap": 1.8743436486361844,
+        "colour": 6.732484170320699,
+        "total": -11.607754007670962
+      },
+      "predictions": {
+        "shape": "B",
+        "gap": "A",
+        "colour": "A",
+        "total": "B"
+      }
+    },
+    {
+      "pair": 3,
+      "category": "workshop",
+      "answer": "B",
+      "delta_A_minus_B": {
+        "shape": 27.800049212997784,
+        "gap": -54.03081071245968,
+        "colour": -10.846003773556788,
+        "total": -12.358921757672896
+      },
+      "predictions": {
+        "shape": "A",
+        "gap": "B",
+        "colour": "B",
+        "total": "B"
+      }
+    },
+    {
+      "pair": 4,
+      "category": "close_call",
+      "answer": "=",
+      "delta_A_minus_B": {
+        "shape": -5.648536341905427,
+        "gap": -11.21814950222931,
+        "colour": 17.131221016975942,
+        "total": 0.08817839094706414
+      },
+      "predictions": {
+        "shape": "B",
+        "gap": "B",
+        "colour": "A",
+        "total": "A"
+      }
+    },
+    {
+      "pair": 5,
+      "category": "workshop",
+      "answer": "A",
+      "delta_A_minus_B": {
+        "shape": 24.92204375000319,
+        "gap": 94.26628697319236,
+        "colour": 25.69186598837847,
+        "total": 48.293398903858005
+      },
+      "predictions": {
+        "shape": "A",
+        "gap": "A",
+        "colour": "A",
+        "total": "A"
+      }
+    },
+    {
+      "pair": 6,
+      "category": "close_call",
+      "answer": "=",
+      "delta_A_minus_B": {
+        "shape": -0.6549312698592331,
+        "gap": 1.6882400124284587,
+        "colour": -2.4133875642320675,
+        "total": -0.46002627388761397
+      },
+      "predictions": {
+        "shape": "B",
+        "gap": "A",
+        "colour": "B",
+        "total": "B"
+      }
+    },
+    {
+      "pair": 7,
+      "category": "disagreement",
+      "answer": "B",
+      "delta_A_minus_B": {
+        "shape": -42.41663018659913,
+        "gap": 3.0286932015679326,
+        "colour": 6.7678404945566015,
+        "total": -10.873365496824867
+      },
+      "predictions": {
+        "shape": "B",
+        "gap": "A",
+        "colour": "A",
+        "total": "B"
+      }
+    },
+    {
+      "pair": 8,
+      "category": "disagreement",
+      "answer": "A",
+      "delta_A_minus_B": {
+        "shape": 10.027258724201879,
+        "gap": 25.622199699746744,
+        "colour": -16.18069469750632,
+        "total": 6.4895879088141015
+      },
+      "predictions": {
+        "shape": "A",
+        "gap": "A",
+        "colour": "B",
+        "total": "A"
+      }
+    }
+  ],
+  "weights_fitted": false,
+  "pack_id": "11b32f6d6fe9edc8",
+  "decoder_sha256": "3034cb31458fcbce337d095e6a36afb74f37c3e3d0c1d3ea618d70ba55e1f1e7",
+  "answers_sha256": "695e754e058cbf5647a2d15e4b4f6a5815c50a944c4ca6c78ace03badcb96420",
+  "note": "Ties excluded from agreement denominator. Selected, non-independent pilot pairs; not an unbiased validation accuracy."
+}
