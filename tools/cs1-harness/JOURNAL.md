@@ -3176,3 +3176,37 @@ remain prepared, awaiting a reachable carbon and a passing normal idle guard.
 ## 2026-11-30 — PL-1191 at-rest holdout blocked before launch
 
 The frozen browser/Python-identical Andean holdout package024bd28a was offered to the normal blade FIFO/offline/carbon guard on runtime2fbcea2, DLL7110fbe7. The guard refused before Steam/game launch (exit75): carbon had Cities PID74376, confirmed by a separate read-only process listing. Nothing was preempted or bypassed. Cleanup: no owned game, Steam or active units; slot released. No native water observation or game VRAM/power/temperature peak exists. Doctor selected RTX2080Ti05:00, with10558MiB of11264MiB already used and706MiB free; a separate pre-launch reading showed63.36W/38C and the pre-existing200W limit, unchanged. The refusal log spans about2seconds before collected teardown; no game wall time. Exact freeze, raw refusal and offline results are attached on PL-1191; the planned hour and optional Asheville remain unrun.
+
+## 2026-11-30 — PL-1191 controlled closed-basin background loss
+
+One normally guarded blade run,15.035556 game-minutes, compares six synthetic
+closed basins:4,096 or64 cells, each32m deep, with no local source, encoded128
+output, or encoded65535 output. Both regulated arms retain input128 and the
+same100m target. Native floors and full10m rims match the proposal in every
+basin; all4955 initial floor differences are elsewhere. No wet cell outside
+the six-body union appears in any of16 full-grid captures. No missed slots.
+
+Every source-free cell loses exactly212 quanta (3.3125m), at both areas.
+Weak output128 loses mean3.03056m in the large basin and0.24927m in the small.
+Output65535 reduces these to0.12589m and0m. Large high-output volume ends
+−0.3934%, but individual surfaces fall up to1.171875m; that is not a no-drop
+pass. Only the small high-output fixture remains exactly unchanged at every
+capture. This isolates unforced per-cell loss and replacement/coverage, not an
+exclusive evaporation mechanism or geographic safe class. No holdout changed.
+
+Actual native source62e81e5, runtime19c1923, own DLL7110fbe7. RTX2080Ti05:00;
+board VRAM peak10821MiB (includes existing workloads), game-at-menu1576MiB,
+end-game process2538MiB, continuous game-only peak unknown. Peak130.37W/44C;
+pre-existing200W card limit unchanged. Simulated interval wall226.080s;
+complete foreground driver18:33:11–18:40:54UTC. Normal FIFO/carbon/offline
+checks, no live page/recording, empty game/Steam/unit cleanup and slot released.
+Result reader replay from frozen39-file recipe is byte-identical. No full
+loaded-image/JIT identity or complete runtime-health claim.
+
+The future Python-only judging correction validates geographic origins before
+DEM comparison: contract-only ground_truth metadata has no lat/lon and is
+unverified, not a KeyError or a geographic pass. Three focused regressions
+and a read-only check of the frozen Andean metadata pass. No water threshold,
+old report, map byte, guard or native observation was changed by that fix;
+no additional game run is needed for it. This journal/fix follows collection,
+so the native observation is not claimed on the later commit.
