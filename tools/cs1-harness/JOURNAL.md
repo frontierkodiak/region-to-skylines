@@ -3172,3 +3172,7 @@ carbon guards retained. Both teardown receipts have empty game/Steam/unit arrays
 slot released. No other-six native run. This journal is after collection; no
 native observation is claimed on its later commit. Pittsburgh package/cohort
 remain prepared, awaiting a reachable carbon and a passing normal idle guard.
+
+## 2026-11-30 — PL-1191 at-rest holdout blocked before launch
+
+The frozen browser/Python-identical Andean holdout package024bd28a was offered to the normal blade FIFO/offline/carbon guard on runtime2fbcea2, DLL7110fbe7. The guard refused before Steam/game launch (exit75): carbon had Cities PID74376, confirmed by a separate read-only process listing. Nothing was preempted or bypassed. Cleanup: no owned game, Steam or active units; slot released. No native water observation or game VRAM/power/temperature peak exists. Doctor selected RTX2080Ti05:00, with10558MiB of11264MiB already used and706MiB free; a separate pre-launch reading showed63.36W/38C and the pre-existing200W limit, unchanged. The refusal log spans about2seconds before collected teardown; no game wall time. Exact freeze, raw refusal and offline results are attached on PL-1191; the planned hour and optional Asheville remain unrun.
