@@ -22,3 +22,15 @@ Source: lead comment `01a229f4-eb3f-7c03-9ef4-f158d15ad634`, November 30, 2026.
 - The eight fixed development inputs remain unchanged. Freeze the complete candidate after offline development, before fetching the one holdout. Historical definitions/scores stay unchanged; original mapped-point coverage remains separately measured, even when a narrow stream is deliberately dry.
 
 The first development-only proposal required original polygon width and left major rivers dry. Version2 corrects that proposal restriction before holdout access; the gate,32 m design depth and keeper setting are unchanged. All version1 results remain retained.
+
+## Lead's November30 amendments (verbatim)
+
+Source: comment `01a22a6f-b645-7883-8aba-8281eb0dfe95`.
+
+1. **Sea is exempt.** Open sea sits at sea level and is already at rest. Keep the existing sea construction, and apply rules 1–5 only to inland water. Hong Kong 33%, Rio 55% and Charleston 76% should recover; report the new numbers.
+2. **Cap the cut.** No reach may need more than 80 m of cut (stock p90 depth is 41–111 m). Where a merged reach would exceed it, split it into stepped reaches with weirs. Yosemite's 542 m merged reach is the case to fix.
+3. **Get the build and the archived-binding tests green.** A red build can't go to review. If a binding is obsolete under the new construction, re-bind it with the reason; don't delete it.
+
+The revision retains the existing mapped-ocean40m/192m tapered cut and captured sea level. Only that source-derived sea mask is exempt; inland depth/width/rims remain checked. A sea-level coastal terminal may meet that receiving sea without pretending its seabed is a dry pour level. Inland proposals use256m geodesic bands with two-cell dry weirs; branches may share a receiving reach. The32m design depth is clipped to the80m cut budget, never below8m wet depth. Over-budget merged proposals are refused. The final gate reads a separately retained original transformed heightmap to verify the cut limit after transport grading and again before packing.
+
+These offline development changes do not rebuild, retune or replace the previously frozen Andean package024bd28a. It remains the sole native holdout candidate for its original frozen construction, not a test of this amended version.

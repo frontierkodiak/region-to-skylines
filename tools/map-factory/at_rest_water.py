@@ -11,7 +11,7 @@ from stock_water import raster
 from surface_water import surface_geometry
 
 SPACING = 16
-REACH_CELLS = 32
+REACH_CELLS = 16
 DESIGN_DEPTH_Q = 32 * Q
 KEEPER_SETTING = 128 / 65535
 
@@ -52,23 +52,29 @@ def stage_cap(mask, original):
 
 
 def carve(original, mask, stage_q, terrain, water):
-    terrain[mask] = np.minimum(original[mask], max(0, stage_q - DESIGN_DEPTH_Q))
+    terrain[mask] = np.maximum(
+        original[mask] - 80 * Q,
+        np.minimum(original[mask], max(0, stage_q - DESIGN_DEPTH_Q)),
+    )
     water[mask] = stage_q - terrain[mask]
 
 
-def reach_proposal(original, mask, lake, wants_edge):
-    """Geodesic 512m bands; exact dry crests separate unequal surfaces."""
+def reach_proposal(original, mask, lake, wants_edge, sea=None, sea_stage=None):
+    """Cut-bounded 256m reaches, joined by two-cell dry weirs."""
+    sea = np.zeros_like(mask) if sea is None else sea
     crest_edge = edge_crest(mask, original) if wants_edge else np.zeros_like(mask)
-    if wants_edge and not crest_edge.any():
-        return None, "no_literal_mapped_edge_contact"
-    if not wants_edge and not (mask & lake).any():
-        return None, "no_mapped_lake_or_edge_terminal"
-    seed = mask & ndimage.binary_dilation(crest_edge, FOUR) if wants_edge else mask
-    indices = np.flatnonzero(seed)
-    start = min(indices, key=lambda i: (int(original.ravel()[i]), int(i)))
+    sea_contact = mask & ndimage.binary_dilation(sea, EIGHT)
+    if wants_edge:
+        seed = mask & ndimage.binary_dilation(crest_edge, FOUR)
+    elif sea_contact.any():
+        seed = sea_contact
+    else:
+        seed = mask & lake
+    if not seed.any():
+        return None, "no_mapped_lake_sea_or_edge_terminal"
     distance = np.full(mask.shape, -1, dtype=np.int32)
-    distance.ravel()[start] = 0
-    queue = deque([int(start)])
+    distance[seed] = 0
+    queue = deque(map(int, np.flatnonzero(seed)))
     width = mask.shape[1]
     while queue:
         current = queue.popleft()
@@ -83,12 +89,9 @@ def reach_proposal(original, mask, lake, wants_edge):
             ):
                 distance[nr, nc] = distance[r, c] + 1
                 queue.append(nr * width + nc)
-    if (distance[mask] < 0).any():
-        return None, "disconnected_four_adjacent_domain"
-    shells = mask & (distance >= REACH_CELLS) & (distance % REACH_CELLS == 0)
+    shells = mask & (distance >= REACH_CELLS) & (distance % REACH_CELLS < 2)
     labels = np.zeros_like(distance)
-    levels = {}
-    masks = {}
+    levels, masks = {}, {}
     for band in range(int(distance[mask].max()) // REACH_CELLS + 1):
         local, count = ndimage.label(
             mask & ~shells & (distance // REACH_CELLS == band), FOUR
@@ -99,12 +102,11 @@ def reach_proposal(original, mask, lake, wants_edge):
                 continue
             key = len(masks) + 1
             labels[body] = key
-            masks[key] = body
-            levels[key] = band
+            masks[key], levels[key] = body, band
     if not masks:
         return None, "no_128m_reach"
+    outgoing, crests, groups = {}, {}, []
     shell_labels, shell_count = ndimage.label(shells, EIGHT)
-    outgoing, crests = {}, {}
     for identity in range(1, shell_count + 1):
         contact = shell_labels == identity
         neighbors = [
@@ -112,38 +114,78 @@ def reach_proposal(original, mask, lake, wants_edge):
             for i in np.unique(labels[ndimage.binary_dilation(contact, EIGHT)])
             if i
         ]
-        if len(neighbors) != 2:
-            return None, "weir_has_ambiguous_reach_incidence"
-        upstream, downstream = sorted(neighbors, key=lambda i: levels[i], reverse=True)
-        if levels[upstream] <= levels[downstream] or upstream in outgoing:
-            return None, "reach_has_multiple_or_non_descending_outlets"
-        outgoing[upstream] = downstream
-        crests[upstream] = contact
-    terminals = [key for key in masks if key not in outgoing]
+        if not neighbors:
+            continue
+        lowest = min(levels[i] for i in neighbors)
+        receivers = [i for i in neighbors if levels[i] == lowest]
+        upstreams = [i for i in neighbors if levels[i] == lowest + 1]
+        if len(receivers) != 1 or not upstreams:
+            continue
+        groups.append(upstreams)
+        for upstream in upstreams:
+            if upstream in outgoing:
+                return None, "reach_has_multiple_outlets"
+            outgoing[upstream] = receivers[0]
+            crests[upstream] = contact
+    terminals = [i for i in masks if levels[i] == 0]
     if len(terminals) != 1:
-        return None, "reach_chain_has_multiple_unconnected_terminals"
+        return None, "terminal_width_or_identity_unresolved"
     terminal = terminals[0]
-    stages = {key: stage_cap(body, original) for key, body in masks.items()}
-    for key in sorted(masks, key=lambda i: levels[i], reverse=True):
-        if key in outgoing:
-            parent = outgoing[key]
-            stages[parent] = min(stages[parent], stages[key] - 2 * Q)
-    if min(stages.values()) < 8 * Q:
-        return None, "descending_stages_leave_insufficient_native_depth"
-    terrain = original.copy()
-    water = np.zeros_like(original)
+    stages = {}
     for key, body in masks.items():
-        carve(original, body, stages[key], terrain, water)
+        rim = ndimage.binary_dilation(body, EIGHT) & ~body & ~sea
+        stages[key] = min(65535, int(original[rim].min()) - 2 * Q) if rim.any() else -1
         if key in crests:
-            if (original[crests[key]] < stages[key]).any():
-                return None, "weir_would_require_fill"
+            stages[key] = min(stages[key], int(original[crests[key]].min()))
+    for group in groups:
+        common = min(stages[i] for i in group)
+        for i in group:
+            stages[i] = common
+    if sea_contact.any() and not wants_edge:
+        if stages[terminal] < sea_stage:
+            return None, "sea_level_above_terminal_lateral_bank_cap"
+        stages[terminal] = sea_stage
+    valid, refused = set(), []
+    for key in sorted(masks, key=lambda i: levels[i]):
+        stage = stages[key]
+        minimum = max(8 * Q, int(original[masks[key]].max()) - 72 * Q)
+        connected = key == terminal or (
+            key in outgoing
+            and outgoing[key] in valid
+            and stage >= stages[outgoing[key]] + 2 * Q
+        )
+        if stage >= minimum and connected:
+            valid.add(key)
+        else:
+            refused.append(
+                {
+                    "reach": key,
+                    "band": levels[key],
+                    "stage_q": stage,
+                    "minimum_stage_for_80m_cut_and_8m_depth_q": minimum,
+                    "connected_descending_outlet": connected,
+                }
+            )
+    if terminal not in valid:
+        return None, "terminal_exceeds_80m_cut_or_depth_bounds"
+    terrain, water = original.copy(), np.zeros_like(original)
+    for key in valid:
+        carve(original, masks[key], stages[key], terrain, water)
+        if key in crests:
+            if np.any(original[crests[key]] - stages[key] > 80 * Q):
+                return None, "weir_cut_exceeds_80m"
             terrain[crests[key]] = stages[key]
     if wants_edge:
         crest_edge = edge_crest(masks[terminal], original)
-        if not crest_edge.any():
-            return None, "terminal_reach_does_not_meet_literal_edge_crest"
+        if not crest_edge.any() or np.any(
+            original[crest_edge] - stages[terminal] > 80 * Q
+        ):
+            return None, "terminal_edge_crest_missing_or_cut_exceeds_80m"
         terrain[crest_edge] = stages[terminal]
-    return (terrain, water, [keeper(masks[terminal], stages[terminal])]), None
+    source = keeper(masks[terminal], stages[terminal])
+    source["split_reach_refusals"] = refused
+    source["constructed_reaches"] = len(valid)
+    return (terrain, water, [source]), None
 
 
 def merged_proposal(original, mask, lake, wants_edge):
@@ -158,7 +200,18 @@ def merged_proposal(original, mask, lake, wants_edge):
     terrain, water = original.copy(), np.zeros_like(original)
     carve(original, mask, stage, terrain, water)
     terrain[crest] = stage
+    if np.any(water[mask] < 8 * Q) or np.any(original - terrain > 80 * Q):
+        return None, "merged_reach_exceeds_80m_cut_or_8m_depth_bounds"
     return (terrain, water, [keeper(mask, stage)]), None
+
+
+def sea_mask_for(summary, shape):
+    mask = np.zeros(shape, dtype=bool)
+    for start, stop in summary.get("sea_mask_runs", []):
+        if not 0 <= start < stop <= mask.size:
+            raise ValueError("Invalid captured sea-mask interval")
+        mask.ravel()[start:stop] = True
+    return mask
 
 
 def _river_length(geometry, water):
@@ -236,6 +289,15 @@ def hydrology(ground, banks, geometry):
         geometry["sq"], geometry.get("rivers", []) + geometry.get("streams", [])
     )
     base = original.copy()
+    sea_level = geometry.get("seaLevel")
+    if sea_level is None:
+        ocean[:] = False
+    else:
+        sea_level = round(float(sea_level) * Q) / Q
+        # Preserve stock_water's existing 40m/192m tapered mapped-sea cut.
+        inside = ndimage.distance_transform_edt(ocean) * SPACING
+        desired = np.maximum(0, sea_level - 40 * np.clip(inside / 192, 0, 1))
+        base[ocean] = np.minimum(base[ocean], np.rint(desired[ocean] * Q))
     dry_valley = lines & ~(river | lakes | ocean)
     base[dry_valley] = np.maximum(0, base[dry_valley] - int(3.5 * Q))
     supported = width_support((river | lakes) & ~ocean)
@@ -243,6 +305,8 @@ def hydrology(ground, banks, geometry):
     supported[:, [0, -1]] = False
     labels, count = ndimage.label(supported, FOUR)
     terrain, water = base.copy(), np.zeros_like(base)
+    if ocean.any():
+        water[ocean] = np.maximum(0, round(sea_level * Q) - base[ocean])
     sources, records, proposals = [], [], {}
     raw_edge = np.zeros_like(supported)
     raw_edge[[0, -1], :] = True
@@ -255,7 +319,14 @@ def hydrology(ground, banks, geometry):
             (ndimage.binary_dilation(mask, FOUR) & raw_edge & (river | lakes)).any()
         )
         proposal, reason = (
-            reach_proposal(base, mask, lakes, wants_edge)
+            reach_proposal(
+                base,
+                mask,
+                lakes,
+                wants_edge,
+                ocean,
+                None if sea_level is None else round(sea_level * Q),
+            )
             if mask.any()
             else (None, "width_below_128m")
         )
@@ -282,7 +353,12 @@ def hydrology(ground, banks, geometry):
         terrain[changed], water[changed] = t[changed], w[changed]
         sources.extend([dict(s, component=identity) for s in ss])
         record["disposition"] = "proposed"
-    first = gate(terrain / Q, water / Q, sources)
+    options = {
+        "sea_mask": ocean,
+        "sea_level": sea_level,
+        "original_heightmap": original / Q,
+    }
+    first = gate(terrain / Q, water / Q, sources, **options)
     failed = {
         int(labels[tuple(body["first_wet_row_col"])])
         for body in first["bodies"]
@@ -296,6 +372,8 @@ def hydrology(ground, banks, geometry):
         mask, wants_edge = proposals[identity]
         reset = ndimage.binary_dilation(mask, EIGHT)
         terrain[reset], water[reset] = base[reset], 0
+        if ocean.any():
+            water[ocean] = np.maximum(0, round(sea_level * Q) - base[ocean])
         sources = [s for s in sources if s["component"] != identity]
         proposal, reason = merged_proposal(base, mask, lakes, wants_edge)
         record = records[identity - 1]
@@ -313,7 +391,7 @@ def hydrology(ground, banks, geometry):
             changed = (t != base) | (w > 0)
             terrain[changed], water[changed] = t[changed], w[changed]
             sources.extend([dict(s, component=identity) for s in ss])
-    final, sources, dropped = drop_failed(terrain / Q, water / Q, sources)
+    final, sources, dropped = drop_failed(terrain / Q, water / Q, sources, **options)
     water = np.rint(final.pop("water") * Q).astype(np.int32)
     for row in dropped:
         owner = int(labels[tuple(row["first_wet_row_col"])])
@@ -343,32 +421,40 @@ def hydrology(ground, banks, geometry):
         "sources": sources,
         "samples": samples,
         "rivers": [],
-        "sea_level_m": 0.0,
-        "construction": "at-rest-v1",
+        "sea_level_m": sea_level or 0.0,
+        "construction": "at-rest-v2",
+        "sea_mask_runs": np.flatnonzero(np.diff(np.r_[False, ocean.ravel(), False]))
+        .reshape(-1, 2)
+        .tolist(),
         "surface_water_classification": classification,
         "at_rest_gate": final,
         "at_rest_candidates": records,
         "mapped_river_length": _river_length(geometry, water),
         "narrow_dry_valley_nodes": int(dry_valley.sum()),
-        "unbounded_ocean_nodes_dropped": int(ocean.sum()),
+        "unbounded_ocean_nodes_dropped": 0,
+        "retained_sea_wet_nodes": int(((water > 0) & ocean).sum()),
         "width_excluded_mapped_nodes": int(((river | lakes) & ~supported).sum()),
-        "water_max_cut_m": float((original - terrain).max() / Q),
+        "water_max_cut_m": float((original - terrain)[~ocean].max() / Q),
+        "sea_max_cut_m": float((original - terrain)[ocean].max() / Q)
+        if ocean.any()
+        else 0,
         "water_max_raise_m": 0,
         "starting_water": "No automatic reservoir; only final-gated reaches and lakes.",
     }
 
 
-def drop_failed(ground, depth, sources):
+def drop_failed(ground, depth, sources, **options):
     """Rule6 closure: drop failing water, then recheck its possible upstreams."""
     water = np.asarray(depth).copy()
     sources = list(sources)
     dropped = []
     while True:
-        checked = gate(ground, water, sources)
+        checked = gate(ground, water, sources, **options)
         if checked["pass"]:
             checked["water"] = water
             return checked, sources, dropped
-        current, _ = ndimage.label(water > 0, FOUR)
+        sea = options.get("sea_mask", np.zeros_like(water, dtype=bool))
+        current, _ = ndimage.label((water > 0) & ~sea, FOUR)
         bad = [row for row in checked["bodies"] if not row["pass"]]
         for row in bad:
             water[current == row["id"]] = 0

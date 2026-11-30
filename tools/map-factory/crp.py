@@ -399,13 +399,26 @@ def write_map(
         + data[tail : tr["end"]]
     )
     sources = hydro["sources"]
-    if hydro.get("construction") == "at-rest-v1":
+    if hydro.get("construction") in {"at-rest-v1", "at-rest-v2"}:
         from at_rest_gate import gate
+        from at_rest_water import sea_mask_for
+
+        options = {}
+        if hydro["construction"] == "at-rest-v2":
+            reference = np.fromfile(
+                hydrology.parent / "at-rest-original.u16", "<u2"
+            ).reshape(1081, 1081)
+            options = {
+                "sea_mask": sea_mask_for(hydro, (1081, 1081)),
+                "sea_level": hydro["sea_level_m"],
+                "original_heightmap": reference.astype(float) / 64,
+            }
 
         final_gate = gate(
             np.flipud(raw.reshape(1081, 1081)).astype(float) / 64,
             np.flipud(depth.reshape(1081, 1081)).astype(float) / 64,
             sources,
+            **options,
         )
         if not final_gate["pass"]:
             raise ValueError("Final serialized water fails the at-rest export gate")

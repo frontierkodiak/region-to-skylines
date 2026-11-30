@@ -89,7 +89,15 @@ def source_cell(source, shape, spacing=16):
     return row, col
 
 
-def gate(final_heightmap, initial_water, sources):
+def gate(
+    final_heightmap,
+    initial_water,
+    sources,
+    *,
+    sea_mask=None,
+    sea_level=None,
+    original_heightmap=None,
+):
     """Return pass/fail per body and the complete body list; never edit inputs.
 
     The first implementation admits zero head inflows, explicitly allowed by
@@ -100,18 +108,47 @@ def gate(final_heightmap, initial_water, sources):
     water = quantized(initial_water, "water")
     if water.shape != terrain.shape:
         raise ValueError("Heightmap and water must have identical frames")
-    wet = water > 0
+    sea = (
+        np.zeros_like(water, dtype=bool)
+        if sea_mask is None
+        else np.asarray(sea_mask, dtype=bool)
+    )
+    if sea.shape != water.shape:
+        raise ValueError("Sea exemption and water must have identical frames")
+    sea_failures = []
+    if sea.any():
+        if sea_level is None or not math.isfinite(sea_level):
+            raise ValueError("Sea exemption requires its captured level")
+        if np.any((terrain + water)[sea & (water > 0)] != round(sea_level * Q)):
+            sea_failures.append("sea_water_not_at_captured_sea_level")
+    reference = (
+        None
+        if original_heightmap is None
+        else quantized(original_heightmap, "original heightmap")
+    )
+    if reference is not None and reference.shape != water.shape:
+        raise ValueError("Original heightmap has a different frame")
+    cut_violations = (
+        0
+        if reference is None
+        else int(np.count_nonzero((reference - terrain > 80 * Q) & ~sea))
+    )
+    wet = (water > 0) & ~sea
     labels, count = ndimage.label(wet, FOUR)
     heads = terrain + water
-    poured = priority_flood(terrain)
+    boundary_terrain = terrain.copy()
+    if sea.any():
+        # A prescribed sea surface is a receiving boundary, not a dry low bed.
+        boundary_terrain[sea] = np.maximum(boundary_terrain[sea], round(sea_level * Q))
+    poured = priority_flood(boundary_terrain)
     edge = np.zeros_like(wet)
     edge[[0, -1], :] = True
     edge[:, [0, -1]] = True
     stages = {}
     bodies = []
     for identity, region in enumerate(ndimage.find_objects(labels), 1):
-        r0, r1 = max(0, region[0].start - 2), min(wet.shape[0], region[0].stop + 2)
-        c0, c1 = max(0, region[1].start - 2), min(wet.shape[1], region[1].stop + 2)
+        r0, r1 = max(0, region[0].start - 6), min(wet.shape[0], region[0].stop + 6)
+        c0, c1 = max(0, region[1].start - 6), min(wet.shape[1], region[1].stop + 6)
         box = np.s_[r0:r1, c0:c1]
         body = labels[box] == identity
         levels = np.unique(heads[box][body])
@@ -119,8 +156,15 @@ def gate(final_heightmap, initial_water, sources):
         stages[identity] = stage
         rim = ndimage.binary_dilation(body, EIGHT) & ~body
         low_rim = rim & (terrain[box] < stage + FREEBOARD_Q)
+        sea_contact = rim & sea[box] & (water[box] > 0) & (heads[box] == stage)
+        low_rim &= ~sea_contact
         crest = rim & ~wet[box] & (terrain[box] == stage)
-        crest_labels, crest_count = ndimage.label(crest, EIGHT)
+        # A two-cell dry weir can have one connected crest beyond the immediate rim.
+        terrace = (water[box] == 0) & (terrain[box] == stage)
+        connected_crest = ndimage.binary_propagation(
+            crest, structure=EIGHT, mask=terrace
+        )
+        crest_labels, crest_count = ndimage.label(connected_crest, EIGHT)
         reasons = []
         if len(levels) != 1:
             reasons.append("surface_not_flat")
@@ -128,6 +172,11 @@ def gate(final_heightmap, initial_water, sources):
             reasons.append("surface_outside_native_target_range")
         if int(water[box][body].min()) < DEPTH_Q:
             reasons.append("depth_below_8m")
+        if reference is not None:
+            if np.any(terrain[box][body] > reference[box][body]):
+                reasons.append("water_bed_would_require_fill")
+            if np.any(reference[box][body] - terrain[box][body] > 80 * Q):
+                reasons.append("inland_cut_exceeds_80m")
         if (body & ~width_support(body)).any():
             reasons.append("width_below_128m_square_support")
         if (body & edge[box]).any():
@@ -143,10 +192,17 @@ def gate(final_heightmap, initial_water, sources):
                 adjacent = ndimage.binary_dilation(contact, EIGHT)
                 receivers = np.unique(labels[box][adjacent & wet[box]])
                 receivers = [int(i) for i in receivers if i != identity]
+                sea_receiver = bool((adjacent & sea[box] & (water[box] > 0)).any())
                 crest_nodes = (np.argwhere(contact) + [r0, c0]).tolist()
                 if receivers and (contact & edge[box]).any():
                     reasons.append("crest_has_both_receiving_reach_and_map_edge")
-                elif len(receivers) == 1:
+                elif not receivers and sea_receiver and round(sea_level * Q) < stage:
+                    outlet = {
+                        "kind": "sea_weir",
+                        "receiver": None,
+                        "crest_nodes": crest_nodes,
+                    }
+                elif len(receivers) == 1 and not sea_receiver:
                     receiver = receivers[0]
                     receiver_levels = np.unique(heads[labels == receiver])
                     if len(receiver_levels) != 1 or receiver_levels[0] >= stage:
@@ -164,6 +220,8 @@ def gate(final_heightmap, initial_water, sources):
                     }
                 else:
                     reasons.append("crest_has_no_unique_lower_reach_or_map_edge")
+        elif sea_contact.any():
+            outlet = {"kind": "receiving_sea", "receiver": None, "crest_nodes": []}
         elif int(poured[box][body].min()) < stage + FREEBOARD_Q:
             reasons.append("closed_reach_priority_flood_freeboard_below_2m")
         bodies.append(
@@ -229,9 +287,22 @@ def gate(final_heightmap, initial_water, sources):
         body["total_head_inflow_setting"] = 0
         body["pass"] = not body["reasons"]
     return {
-        "pass": not source_failures and all(body["pass"] for body in bodies),
+        "pass": not cut_violations
+        and not sea_failures
+        and not source_failures
+        and all(body["pass"] for body in bodies),
         "bodies": bodies,
         "source_failures": source_failures,
+        "sea": {
+            "exempt_nodes": int((sea & (water > 0)).sum()),
+            "surface_m": sea_level,
+            "failures": sea_failures,
+        },
+        "cut_limit": {
+            "verified": reference is not None,
+            "maximum_m": 80,
+            "violating_inland_nodes": cut_violations,
+        },
         "width_definition": "Every wet vertex is supported by a complete 8x8-cell square; conservative 128m raster test.",
         "inflow_policy": "Zero head inflows in this increment; encoded settings are not discharge units.",
     }

@@ -3,10 +3,63 @@ import unittest
 import numpy as np
 
 from at_rest_gate import gate
-from at_rest_water import drop_failed, keeper, merged_proposal
+from at_rest_water import drop_failed, keeper, merged_proposal, reach_proposal
 
 
 class AtRestGateTests(unittest.TestCase):
+    def test_long_rising_valley_splits_into_cut_bounded_weir_reaches(self):
+        original = np.full((49, 161), 300 * 64, dtype=np.int32)
+        mask = np.zeros_like(original, dtype=bool)
+        mask[20:30, 1:145] = True
+        for col in range(161):
+            original[20:30, col] = (100 + col) * 64
+        proposal, reason = reach_proposal(original, mask, np.zeros_like(mask), True)
+        self.assertIsNone(reason)
+        terrain, water, sources = proposal
+        result = gate(
+            terrain / 64, water / 64, sources, original_heightmap=original / 64
+        )
+        self.assertTrue(result["pass"], result)
+        self.assertGreater(len(result["bodies"]), 3)
+        self.assertLessEqual(int((original - terrain).max()), 80 * 64)
+        self.assertEqual(len(sources), 1)
+
+    def test_sea_is_exempt_but_inland_banks_and_depth_still_apply(self):
+        terrain = np.full((33, 65), 44.0)
+        water = np.zeros_like(terrain)
+        sea = np.zeros_like(terrain, dtype=bool)
+        sea[:, :12] = True
+        terrain[sea], water[sea] = 35, 1
+        body = np.zeros_like(sea)
+        body[10:22, 12:30] = True
+        terrain[body], water[body] = 4, 32
+        sources = [keeper(body, 36 * 64)]
+        result = gate(terrain, water, sources, sea_mask=sea, sea_level=36)
+        self.assertTrue(result["pass"], result)
+        self.assertEqual(result["bodies"][0]["outlet"]["kind"], "receiving_sea")
+        self.assertFalse(
+            gate(terrain, water, sources, sea_mask=sea, sea_level=35)["pass"]
+        )
+        water[body] = 7
+        self.assertFalse(
+            gate(terrain, water, sources, sea_mask=sea, sea_level=36)["pass"]
+        )
+
+    def test_merged_oversized_cut_and_final_cut_violation_are_rejected(self):
+        terrain, water, sources, _, body = self.valley()
+        reference = terrain.copy()
+        reference[body] += 81
+        self.assertFalse(
+            gate(terrain, water, sources, original_heightmap=reference)["pass"]
+        )
+        original = np.full((33, 65), 100 * 64, dtype=np.int32)
+        mask = np.zeros_like(original, dtype=bool)
+        mask[10:22, 1:45] = True
+        original[mask] = 200 * 64
+        proposal, reason = merged_proposal(original, mask, np.zeros_like(mask), True)
+        self.assertIsNone(proposal)
+        self.assertIn("80m", reason)
+
     def valley(self):
         terrain = np.full((33, 65), 44.0)
         water = np.zeros_like(terrain)

@@ -498,6 +498,8 @@ def prepare(png, geometry, layout, output, banks=None):
         raise ValueError("Uncarved elevation grid contains non-finite values")
     if banks is not None:
         ground[:] = bank_grid
+    reference = np.rint(ground * 64).clip(0, 65535) / 64
+    np.rint(reference * 64).astype("<u2").tofile(output / "at-rest-original.u16")
     depth, summary = hydrology(ground, bank_grid, data)
     start = start_area(ground, depth, data)
     if not start["has_water"]:
@@ -505,10 +507,17 @@ def prepare(png, geometry, layout, output, banks=None):
             "No natural starting water; no automatic reservoir added"
         )
     network = fit_networks(ground, depth, data, spec, start)
-    from at_rest_water import drop_failed, _river_length
+    from at_rest_water import drop_failed, _river_length, sea_mask_for
 
     ground[:] = np.rint(ground * 64).clip(0, 65535) / 64
-    checked, sources, dropped = drop_failed(ground, depth, summary["sources"])
+    checked, sources, dropped = drop_failed(
+        ground,
+        depth,
+        summary["sources"],
+        sea_mask=sea_mask_for(summary, ground.shape),
+        sea_level=summary["sea_level_m"],
+        original_heightmap=reference,
+    )
     depth[:] = checked.pop("water")
     summary["sources"] = sources
     summary["at_rest_gate"] = checked
