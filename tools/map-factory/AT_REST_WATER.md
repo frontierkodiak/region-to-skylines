@@ -15,8 +15,10 @@ Source: lead comment `01a229f4-eb3f-7c03-9ef4-f158d15ad634`, November 30, 2026.
 
 - Quantized 1/64 m terrain/depth; native cell spacing16 m. Check the FINAL serialized heightmap, including transport grading. No bank raising by water authoring.
 - No head inflow in this increment (at most one permits zero). One terminal level keeper; fixed encoded128 input/output settings, target equal to the terminal surface. No mid-network regulators. This is not a calibrated flux unit.
-- Carve broad mapped river areas and mapped lake interiors only. The width test is complete support by an8×8 cell square, a conservative128 m raster-width model. Narrow lines remain explicit dry-valley decisions.
+- Carve mapped lakes/river areas and widen captured major river axes to an authored9×9-cell (144 m) corridor. This is the approved gameplay-water compromise, not surveyed channel width. The final width test is complete support by an8×8 cell square. Narrow mapped streams outside broad water remain explicit dry-valley decisions.
 - Deterministic flat reach proposals use512 m geodesic bands. A weir is a dry crest exactly at its upstream surface leading to one lower reach. Invalid connected proposals may merge into one flat reach; otherwise water is dropped, with its source geometry and reason retained.
 - Terminal closed reaches are regulated storage basins. No unregulated map-edge water is admitted. No claim that offline rest proves native retention, game boundary physics or geographic fidelity.
 - Bed cuts aim at32 m depth (inside the quoted stock median range28–59 m); the enforced shallowest floor is8 m. Existing deeper ground is retained. No rate/depth sweep.
 - The eight fixed development inputs remain unchanged. Freeze the complete candidate after offline development, before fetching the one holdout. Historical definitions/scores stay unchanged; original mapped-point coverage remains separately measured, even when a narrow stream is deliberately dry.
+
+The first development-only proposal required original polygon width and left major rivers dry. Version2 corrects that proposal restriction before holdout access; the gate,32 m design depth and keeper setting are unchanged. All version1 results remain retained.

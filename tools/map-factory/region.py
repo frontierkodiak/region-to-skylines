@@ -275,6 +275,7 @@ def fit_networks(ground, depth, geometry, spec, start):
             xy += normal * side * 24
             xy[0] = outside + transverse * side * 24
             xy[-1] = landing + right * side * 24
+            xy = np.clip(xy, -HALF, HALF)
             follows_osm = road_real
             if kind == "road_out":
                 xy = xy[::-1]

@@ -227,6 +227,10 @@ def hydrology(ground, banks, geometry):
     original = np.rint(np.asarray(ground) * Q).clip(0, 65535).astype(np.int32)
     lakes = raster(geometry["sq"], geometry.get("lakes", []), True)
     river = raster(geometry["sq"], geometry.get("riverAreas", []), True)
+    # Gameplay water may widen captured major rivers; this is an authored
+    # 144m corridor, not a claim that the mapped channel is naturally that wide.
+    major_axis = raster(geometry["sq"], geometry.get("rivers", []))
+    river |= ndimage.binary_dilation(major_axis, np.ones((9, 9), dtype=bool))
     ocean = raster(geometry["sq"], geometry.get("oceans", []), True)
     lines = raster(
         geometry["sq"], geometry.get("rivers", []) + geometry.get("streams", [])
