@@ -304,10 +304,16 @@ def metadata_header(data):
     """
     typename, offset = read_unique_string(data, 6)
     if "SimulationMetaData" not in (typename or ""):
-        raise ValueError(f"Payload does not start with SimulationMetaData: {typename!r}")
+        raise ValueError(
+            f"Payload does not start with SimulationMetaData: {typename!r}"
+        )
     instance, offset = read_unique_string(data, offset)
     environment, end = read_unique_string(data, offset)
-    return {"typename": typename, "instance": instance, "environment": environment}, offset, end
+    return (
+        {"typename": typename, "instance": instance, "environment": environment},
+        offset,
+        end,
+    )
 
 
 def payload_environment(data):
@@ -393,6 +399,16 @@ def write_map(
         + data[tail : tr["end"]]
     )
     sources = hydro["sources"]
+    if hydro.get("construction") == "at-rest-v1":
+        from at_rest_gate import gate
+
+        final_gate = gate(
+            np.flipud(raw.reshape(1081, 1081)).astype(float) / 64,
+            np.flipud(depth.reshape(1081, 1081)).astype(float) / 64,
+            sources,
+        )
+        if not final_gate["pass"]:
+            raise ValueError("Final serialized water fails the at-rest export gate")
     for s in sources:
         x, _, z = s["position"]
         if not (-8640 <= x <= 8640 and -8640 <= z <= 8640):

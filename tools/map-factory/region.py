@@ -62,9 +62,9 @@ def sample(grid, positions):
 
 def hydrology(ground, banks, geometry):
     """Cut-only, sparse stock-style water on the final transformed heights."""
-    from stock_water import DEFAULT_DESIGN, hydrology as author_water
+    from at_rest_water import hydrology as author_water
 
-    return author_water(ground, banks, geometry, DEFAULT_DESIGN)
+    return author_water(ground, banks, geometry)
 
 
 def start_area(ground, depth, geometry):
@@ -504,7 +504,17 @@ def prepare(png, geometry, layout, output, banks=None):
             "No natural starting water; no automatic reservoir added"
         )
     network = fit_networks(ground, depth, data, spec, start)
-    limit_source_footprints(ground, depth, bank_grid, data, summary)
+    from at_rest_water import drop_failed, _river_length
+
+    ground[:] = np.rint(ground * 64).clip(0, 65535) / 64
+    checked, sources, dropped = drop_failed(ground, depth, summary["sources"])
+    depth[:] = checked.pop("water")
+    summary["sources"] = sources
+    summary["at_rest_gate"] = checked
+    summary["at_rest_final_heightmap_dropped"] = dropped
+    summary["mapped_river_length"] = _river_length(
+        data, np.rint(depth * 64).astype(np.int32)
+    )
     summary.update(network)
     summary.update(
         {

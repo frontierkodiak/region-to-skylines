@@ -1,0 +1,102 @@
+import unittest
+
+import numpy as np
+
+from at_rest_gate import gate
+from at_rest_water import drop_failed, keeper, merged_proposal
+
+
+class AtRestGateTests(unittest.TestCase):
+    def valley(self):
+        terrain = np.full((33, 65), 44.0)
+        water = np.zeros_like(terrain)
+        upstream = np.zeros_like(terrain, dtype=bool)
+        downstream = upstream.copy()
+        upstream[10:22, 8:25] = True
+        downstream[10:22, 26:45] = True
+        terrain[upstream] = 8
+        water[upstream] = 32
+        terrain[downstream] = 4
+        water[downstream] = 32
+        terrain[10:22, 25] = 40
+        return terrain, water, [keeper(downstream, 36 * 64)], upstream, downstream
+
+    def test_synthetic_two_reach_valley_has_one_exact_weir_and_terminal_keeper(self):
+        terrain, water, sources, _, _ = self.valley()
+        before = terrain.copy(), water.copy()
+        result = gate(terrain, water, sources)
+        self.assertTrue(result["pass"], result)
+        self.assertEqual(len(result["bodies"]), 2)
+        self.assertEqual(
+            [r["outlet"]["kind"] for r in result["bodies"]], ["weir", "closed_terminal"]
+        )
+        np.testing.assert_array_equal(before[0], terrain)
+        np.testing.assert_array_equal(before[1], water)
+
+    def test_low_bank_and_initial_water_above_crest_are_rejected(self):
+        terrain, water, sources, _, _ = self.valley()
+        terrain[9, 12] = 39
+        result = gate(terrain, water, sources)
+        self.assertFalse(result["pass"])
+        self.assertTrue(result["bodies"][0]["reasons"])
+
+    def test_mid_network_keeper_and_wrong_target_are_rejected(self):
+        terrain, water, sources, upstream, _ = self.valley()
+        sources += [keeper(upstream, 40 * 64)]
+        self.assertFalse(gate(terrain, water, sources)["pass"])
+        sources = sources[:1]
+        sources[0]["target"] += 1 / 64
+        self.assertFalse(gate(terrain, water, sources)["pass"])
+
+    def test_shallow_or_narrow_water_is_not_exportable(self):
+        terrain, water, sources, upstream, _ = self.valley()
+        water[upstream] = 7
+        self.assertFalse(gate(terrain, water, sources)["pass"])
+        terrain, water, sources, _, _ = self.valley()
+        water[10:22, 8:25] = 0
+        water[10:14, 8:25] = 32
+        self.assertFalse(gate(terrain, water, sources)["pass"])
+
+    def test_regulated_dry_edge_crest_is_an_outlet_but_wet_edge_is_not(self):
+        terrain = np.full((33, 65), 44.0)
+        water = np.zeros_like(terrain)
+        body = np.zeros_like(terrain, dtype=bool)
+        body[10:22, 1:20] = True
+        terrain[body] = 4
+        water[body] = 32
+        terrain[10:22, 0] = 36
+        sources = [keeper(body, 36 * 64)]
+        result = gate(terrain, water, sources)
+        self.assertTrue(result["pass"], result)
+        self.assertEqual(result["bodies"][0]["outlet"]["kind"], "regulated_map_edge")
+        terrain[10:22, 0] = 4
+        water[10:22, 0] = 32
+        self.assertFalse(gate(terrain, water, sources)["pass"])
+
+    def test_cut_only_merged_river_has_one_regulated_outlet(self):
+        original = np.full((33, 65), 100 * 64, dtype=np.int32)
+        mask = np.zeros_like(original, dtype=bool)
+        mask[10:22, 1:45] = True
+        proposal, reason = merged_proposal(original, mask, np.zeros_like(mask), True)
+        self.assertIsNone(reason)
+        terrain, water, sources = proposal
+        self.assertTrue((terrain <= original).all())
+        result = gate(terrain / 64, water / 64, sources)
+        self.assertTrue(result["pass"], result)
+        self.assertEqual(len(sources), 1)
+        self.assertEqual(result["bodies"][0]["depth_min_m"], 32)
+
+    def test_final_bank_change_drops_failed_body_and_its_upstream_not_hoping(self):
+        terrain, water, sources, _, _ = self.valley()
+        before = water.copy()
+        terrain[9, 32] = 20
+        result, kept_sources, dropped = drop_failed(terrain, water, sources)
+        self.assertTrue(result["pass"])
+        self.assertFalse(result["water"].any())
+        self.assertEqual(kept_sources, [])
+        self.assertEqual(len(dropped), 2)
+        np.testing.assert_array_equal(water, before)
+
+
+if __name__ == "__main__":
+    unittest.main()
