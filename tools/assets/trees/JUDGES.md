@@ -18,8 +18,10 @@ The next fitness specification is measured crown width/height, gap fraction
 and leaf-colour distributions against qualified iNat targets, with Caleb's
 blind pairs as the external check. Do not use BioCLIP or DINO genus scores
 as fitness on this bench. No CMA-ES was started, as explicitly instructed.
-This run stops at that conclusion; whole-crown/mask QA and the blind pack
-remain future work, not implemented or accepted by these measurements.
+November 30 adds measured-trait scores for all 21 retained trees and an
+eight-pair phone pack: see `observations/measured-fitness/REPORT.md`.
+Whole-crown/mask QA is now recorded; teacher answers and calibration remain
+pending. No optimisation or pipeline acceptance follows from these scores.
 
 **Later November 26 direction: native ranking supersedes naming.** Capture
 the three available Workshop assets (Elm and both lindens) singly in one

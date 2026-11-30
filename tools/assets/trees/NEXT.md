@@ -152,6 +152,11 @@ reconstruction of the revised mask; this caveat stays explicit.
 
 ## Remaining gates
 
+November 30: measured shape/gap/colour scores now cover 21 retained trees
+at close/gameplay distance. The eight anonymous phone pairs are published;
+see `observations/measured-fitness/REPORT.md`. Await Caleb's answer comment
+before reweighting. No CMA-ES, new trees or native slot in this increment.
+
 Independent review concerns the tooling and inconclusive experiment, not an
 approved regional palette or a <$5 asset claim. Botanical identity, best-supply
 comparison, snow/wind and renderer-limited performance remain open. No

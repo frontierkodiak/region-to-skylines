@@ -1,0 +1,11 @@
+{
+  "receipted_calls": 84,
+  "tokens": {
+    "promptTokenCount": 215163,
+    "candidatesTokenCount": 9056,
+    "thoughtsTokenCount": 78343,
+    "totalTokenCount": 302562
+  },
+  "dollars": null,
+  "note": "QA API calls are paid. Invoice pricing and agent/review allocation not computed. One failed pre-receipt token-limited call lacks usage and is not included."
+}

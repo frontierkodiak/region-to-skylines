@@ -1,0 +1,1 @@
+SELECT p.*, 'Gleditsia' AS genus FROM photos p WHERE {{subtree:48498:p}} AND lower(p.license) IN ('cc0','cc-by','cc-by-sa') AND p.observer_id IS NOT NULL AND p.width>=640 AND p.height>=640 ORDER BY sha256('wide-crown-retrieval-v1:'||CAST(p.photo_id AS VARCHAR)) LIMIT 10000
