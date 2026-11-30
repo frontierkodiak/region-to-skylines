@@ -8,13 +8,18 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { loadPyodide } from "pyodide";
-import { startFactory, buildMap, clearWork } from "../mapgen.js";
+import { startFactory, buildMap, clearWork } from "../tools/map-factory/fixtures/contracts/pl1119-capability-ui-v1/baseline/mapgen.js";
 import { loadFixtureContract } from "./fixture-contract.mjs";
+import { capabilityUISources } from "./capability-ui-contract.mjs";
 
 const root = new URL("../tools/map-factory/", import.meta.url);
 const read = async (f) => new Uint8Array(await readFile(new URL(
   ["region.py", "prepare.py"].includes(f) ? "fixtures/baseline-writer/" + f : f, root)));
 const { manifest, nativeCases, historicalNativeCases, current, historicalCaptureSources } = await loadFixtureContract(read, async (f) => new Uint8Array(await readFile(new URL("../" + f, import.meta.url))));
+const activeBytes = await read("fixtures/active.json");
+const currentBytes = await read("fixtures/" + JSON.parse(new TextDecoder().decode(activeBytes)).current);
+const historicalSource = await capabilityUISources({read,
+  readSource: name => readFile(new URL("../" + name, import.meta.url)), activeBytes, currentBytes, current});
 const captureSource = async (name) => historicalCaptureSources?.[name]
   ? read("fixtures/" + historicalCaptureSources[name].file)
   : readFile(new URL("../" + name, import.meta.url));
@@ -26,9 +31,9 @@ const only = process.env.FIXTURES ? process.env.FIXTURES.split(",") : null;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const captureModuleSha = sha(await captureSource("inputs.js"));
 const shippingSources = Object.fromEntries(await Promise.all(["mapgen.js", "tools/map-factory/web.py"].map(async (f) =>
-  [f, sha(await readFile(new URL("../" + f, import.meta.url)))])));
+  [f, sha(await historicalSource(f))])));
 
-const factory = await startFactory({ loadPyodide, read });
+const factory = await startFactory({ loadPyodide, read: f => historicalSource("tools/map-factory/" + f) });
 if (process.env.RISK_BUILD_PROOF) await mkdir(process.env.RISK_BUILD_PROOF, { recursive: true });
 for (const c of manifest.cases.filter((c) => !only || only.includes(c.slug))) {
   for (const [kind, expected, evidence] of [

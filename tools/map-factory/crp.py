@@ -304,10 +304,16 @@ def metadata_header(data):
     """
     typename, offset = read_unique_string(data, 6)
     if "SimulationMetaData" not in (typename or ""):
-        raise ValueError(f"Payload does not start with SimulationMetaData: {typename!r}")
+        raise ValueError(
+            f"Payload does not start with SimulationMetaData: {typename!r}"
+        )
     instance, offset = read_unique_string(data, offset)
     environment, end = read_unique_string(data, offset)
-    return {"typename": typename, "instance": instance, "environment": environment}, offset, end
+    return (
+        {"typename": typename, "instance": instance, "environment": environment},
+        offset,
+        end,
+    )
 
 
 def payload_environment(data):
@@ -393,6 +399,42 @@ def write_map(
         + data[tail : tr["end"]]
     )
     sources = hydro["sources"]
+    if hydro.get("construction") in {"at-rest-v1", "at-rest-v2"}:
+        from at_rest_gate import gate
+        from at_rest_water import sea_mask_for
+
+        options = {}
+        if hydro["construction"] == "at-rest-v2":
+            from stock_water import raster
+
+            geometry = json.loads((hydrology.parent / "geometry.json").read_text())
+            declared_sea = sea_mask_for(hydro, (1081, 1081))
+            captured_sea = raster(geometry["sq"], geometry.get("oceans", []), True)
+            if geometry.get("seaLevel") is None:
+                captured_sea[:] = False
+            if not np.array_equal(declared_sea, captured_sea):
+                raise ValueError("Sea exemption differs from captured ocean geometry")
+            if captured_sea.any() and round(hydro["sea_level_m"] * 64) != round(
+                geometry["seaLevel"] * 64
+            ):
+                raise ValueError("Sea level differs from the captured sea construction")
+            reference = np.fromfile(
+                hydrology.parent / "at-rest-original.u16", "<u2"
+            ).reshape(1081, 1081)
+            options = {
+                "sea_mask": declared_sea,
+                "sea_level": hydro["sea_level_m"],
+                "original_heightmap": reference.astype(float) / 64,
+            }
+
+        final_gate = gate(
+            np.flipud(raw.reshape(1081, 1081)).astype(float) / 64,
+            np.flipud(depth.reshape(1081, 1081)).astype(float) / 64,
+            sources,
+            **options,
+        )
+        if not final_gate["pass"]:
+            raise ValueError("Final serialized water fails the at-rest export gate")
     for s in sources:
         x, _, z = s["position"]
         if not (-8640 <= x <= 8640 and -8640 <= z <= 8640):

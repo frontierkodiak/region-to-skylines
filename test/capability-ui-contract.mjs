@@ -9,7 +9,7 @@ const GATES = ["app.js", "build.mjs", "index.html", "package.json", "style.css"]
 export async function capabilityUISources({ read, readSource, activeBytes, currentBytes, current }) {
   const adoption = parse(await read("fixtures/contracts/pl1119-capability-ui-v1/adoption.json"));
   assert.equal(adoption.schema, 1);
-  assert.equal(adoption.scope, "Capability checks, four retained exact-context path certificates, one reviewed directed-rail evidence study, three accepted rail research publications and one accepted outside-connection query-model publication, one accepted outside-stock and budget publication and one accepted outside-readiness stopped-control study; automatic plane entries added; other physical writers and historical native qualification unchanged");
+  assert.equal(adoption.scope, "Capability checks and retained transport studies; automatic plane entries retained; at-rest water replaces inland construction and retains mapped sea. Historical native qualification is unchanged and does not qualify at-rest exports.");
   assert.equal(adoption.predecessor_active_sha256, sha(activeBytes), "capability predecessor active pointer changed");
   assert.equal(adoption.predecessor_contract_sha256, sha(currentBytes), "capability predecessor contract changed");
   assert.deepEqual(Object.keys(adoption.archived_gates).sort(), GATES.sort());
@@ -23,6 +23,13 @@ export async function capabilityUISources({ read, readSource, activeBytes, curre
     archived[name] = raw;
   }
   assert.deepEqual(Object.keys(adoption.added_files_sha256).sort(), [
+    "tools/map-factory/crp.py",
+    "tools/map-factory/region.py",
+    "tools/map-factory/prepare.py",
+    "tools/map-factory/at_rest_gate.py",
+    "tools/map-factory/at_rest_water.py",
+    "tools/map-factory/fixtures/baseline-writer/crp.py",
+    "tools/map-factory/fixtures/contracts/pl1119-capability-ui-v1/baseline/adoption-before-at-rest.json",
     "tools/map-factory/real_roads.py",
     "tools/map-factory/fixtures/contracts/pl1119-capability-ui-v1/baseline/real_roads.py",
     ".gitattributes",
@@ -648,6 +655,11 @@ export async function capabilityUISources({ read, readSource, activeBytes, curre
     "tools/map-factory/capability-evidence/outside-readiness-stock-v2-raw/stock-2/auditor-receipt.json.gz",
   ].sort());
   for (const [name, digest] of Object.entries(adoption.added_files_sha256)) assert.equal(sha(await readSource(name)), digest, `${name}: capability source changed`);
+  const waterBinding = adoption.water_rebinding;
+  assert.equal(waterBinding.authorizing_comment, "01a22a6f-b645-7883-8aba-8281eb0dfe95");
+  assert.equal(sha(await read("fixtures/" + waterBinding.previous_adoption_file)), waterBinding.previous_adoption_sha256, "previous water binding changed");
+  assert.equal(waterBinding.historical_crp_sha256, current.source_files_sha256["tools/map-factory/crp.py"]);
+  assert.equal(waterBinding.new_crp_sha256, sha(await readSource("tools/map-factory/crp.py")));
   const planes = adoption.plane_writer;
   assert.deepEqual(Object.keys(planes).sort(), [".gitattributes", "mapgen.js", "tools/map-factory/generate.py", "tools/map-factory/real_roads.py", "tools/map-factory/transport_paths.py"]);
   for (const [file, binding] of Object.entries(planes)) {
@@ -661,7 +673,7 @@ export async function capabilityUISources({ read, readSource, activeBytes, curre
   assert.deepEqual([...adoption.historical_factory_files].sort(), historicalFactory);
   // Historical native fixtures still exercise their original constructor.
   // The stock-style writer has separate behavior and native comparisons.
-  for (const name of ["region.py", "prepare.py"])
+  for (const name of ["region.py", "prepare.py", "crp.py"])
     archived["tools/map-factory/" + name] = await read("fixtures/baseline-writer/" + name);
   const historicalRead = (name) => archived[name] ?? readSource(name);
   historicalRead.historicalFactoryFiles = adoption.historical_factory_files;
