@@ -405,11 +405,20 @@ def write_map(
 
         options = {}
         if hydro["construction"] == "at-rest-v2":
+            from stock_water import raster
+
+            geometry = json.loads((hydrology.parent / "geometry.json").read_text())
+            declared_sea = sea_mask_for(hydro, (1081, 1081))
+            captured_sea = raster(geometry["sq"], geometry.get("oceans", []), True)
+            if geometry.get("seaLevel") is None:
+                captured_sea[:] = False
+            if not np.array_equal(declared_sea, captured_sea):
+                raise ValueError("Sea exemption differs from captured ocean geometry")
             reference = np.fromfile(
                 hydrology.parent / "at-rest-original.u16", "<u2"
             ).reshape(1081, 1081)
             options = {
-                "sea_mask": sea_mask_for(hydro, (1081, 1081)),
+                "sea_mask": declared_sea,
                 "sea_level": hydro["sea_level_m"],
                 "original_heightmap": reference.astype(float) / 64,
             }

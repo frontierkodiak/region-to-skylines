@@ -8,6 +8,24 @@ from at_rest_water import drop_failed, keeper, merged_proposal, reach_proposal
 
 
 class AtRestGateTests(unittest.TestCase):
+    def test_two_equal_stage_branches_share_one_lower_receiving_reach(self):
+        terrain = np.full((49, 65), 44.0)
+        water = np.zeros_like(terrain)
+        lower = np.zeros_like(terrain, dtype=bool)
+        lower[10:35, 1:25] = True
+        first = np.zeros_like(lower)
+        first[10:22, 27:49] = True
+        second = np.zeros_like(lower)
+        second[23:35, 27:49] = True
+        terrain[lower], water[lower] = 4, 32
+        terrain[first | second], water[first | second] = 8, 32
+        terrain[10:35, 25:27] = 40
+        result = gate(terrain, water, [keeper(lower, 36 * 64)])
+        self.assertTrue(result["pass"], result)
+        branches = [b for b in result["bodies"] if b["surface_m"] == 40]
+        self.assertEqual(len(branches), 2)
+        self.assertTrue(all(b["outlet"]["kind"] == "weir" for b in branches))
+
     def test_diagonal_major_river_keeps_a_connected_stepped_water_chain(self):
         axis = np.zeros((97, 97), dtype=bool)
         np.fill_diagonal(axis, True)

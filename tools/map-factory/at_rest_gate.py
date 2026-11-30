@@ -191,7 +191,14 @@ def gate(
                 contact = crest_labels == 1
                 adjacent = ndimage.binary_dilation(contact, EIGHT)
                 receivers = np.unique(labels[box][adjacent & wet[box]])
-                receivers = [int(i) for i in receivers if i != identity]
+                participants = [int(i) for i in receivers if i != identity]
+                receivers, same_stage = [], []
+                for participant in participants:
+                    neighbor_levels = np.unique(heads[labels == participant])
+                    if len(neighbor_levels) == 1 and neighbor_levels[0] == stage:
+                        same_stage.append(participant)
+                    else:
+                        receivers.append(participant)
                 sea_receiver = bool((adjacent & sea[box] & (water[box] > 0)).any())
                 crest_nodes = (np.argwhere(contact) + [r0, c0]).tolist()
                 if receivers and (contact & edge[box]).any():
@@ -211,6 +218,7 @@ def gate(
                         "kind": "weir",
                         "receiver": receiver,
                         "crest_nodes": crest_nodes,
+                        "same_stage_peer_reaches": same_stage,
                     }
                 elif not receivers and (contact & edge[box]).any():
                     outlet = {
