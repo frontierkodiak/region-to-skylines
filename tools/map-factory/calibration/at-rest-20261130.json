@@ -520,7 +520,7 @@
   },
   "verification": {
     "focused_unit_tests_passed": 7,
-    "node_build": "pass",
+    "node_build": "fail: clean archived Start/water saved-study source binding",
     "npm_test": {
       "passed": 165,
       "failed": 16,

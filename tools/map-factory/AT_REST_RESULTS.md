@@ -31,6 +31,6 @@ Resume the exact frozen package once carbon's game ends normally. Do not tune fr
 
 ## Verification
 
-Seven focused synthetic valley/low-bank/depth/width/keeper/edge/final-drop tests pass; scoped Ruff and format pass. `node build.mjs` passes. `npm test`:165 pass,16 fail against archived source/capability bindings (changed crp.py/package.json), not relabelled as accepted. One existing test rewrote a capability hash; its output was preserved and the owned mutation restored, leaving the live ledger byte-identical to the base. An attempted `npm run build` only found no script; the actual repository build command above passes.
+Seven focused synthetic valley/low-bank/depth/width/keeper/edge/final-drop tests pass; scoped Ruff and format pass. The clean `node build.mjs` FAILS (`Start/water saved-study scope changed`). An earlier successful build ran while an existing test had rewritten the one capability hash; it is NOT clean-build proof. `npm test`:165 pass,16 fail against archived source/capability bindings (changed crp.py/package.json), not relabelled as accepted. One existing test rewrote a capability hash; its output was preserved and the owned mutation restored, leaving the live ledger byte-identical to the base. An attempted `npm run build` only found no script; the actual clean repository build command above fails its existing binding check.
 
 No native result or whole-map safety/fidelity promise. PR107/110/111 remain draft. No intermediate review child, merge or public deployment.
