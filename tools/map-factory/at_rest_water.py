@@ -165,46 +165,78 @@ def reach_proposal(original, mask, lake, wants_edge, sea=None, sea_stage=None):
         stages[key] = min(65535, int(original[rim].min()) - 2 * Q) if rim.any() else -1
         if key in crests:
             stages[key] = min(stages[key], int(original[crests[key]].min()))
-    for group in groups:
-        common = min(stages[i] for i in group)
-        for i in group:
-            stages[i] = common
-    if sea_contact.any() and not wants_edge:
+    minimum = {}
+    for key, body in masks.items():
+        minimum[key] = max(8 * Q, int(original[body].max()) - 72 * Q)
+        if key in crests:
+            minimum[key] = max(minimum[key], int(original[crests[key]].max()) - 80 * Q)
+    if wants_edge:
+        minimum[terminal] = max(
+            minimum[terminal], int(original[crest_edge].min()) - 80 * Q
+        )
+    pinned_sea = bool(sea_contact.any() and not wants_edge)
+    if pinned_sea:
         if stages[terminal] < sea_stage:
             return None, "sea_level_above_terminal_lateral_bank_cap"
         stages[terminal] = sea_stage
-    for band in sorted(set(levels.values()), reverse=True):
-        for group in groups:
-            if levels[group[0]] == band:
-                common = min(stages[i] for i in group)
-                for i in group:
-                    stages[i] = common
-        for key in masks:
-            if levels[key] == band and key in outgoing:
-                receiver = outgoing[key]
-                if receiver != terminal or not sea_contact.any() or wants_edge:
-                    stages[receiver] = min(stages[receiver], stages[key] - 2 * Q)
-    valid, refused = set(), []
-    for key in sorted(masks, key=lambda i: levels[i]):
-        stage = stages[key]
-        minimum = max(8 * Q, int(original[masks[key]].max()) - 72 * Q)
-        connected = key == terminal or (
-            key in outgoing
-            and outgoing[key] in valid
-            and stage >= stages[outgoing[key]] + 2 * Q
-        )
-        if stage >= minimum and connected:
-            valid.add(key)
-        else:
-            refused.append(
-                {
-                    "reach": key,
-                    "band": levels[key],
-                    "stage_q": stage,
-                    "minimum_stage_for_80m_cut_and_8m_depth_q": minimum,
-                    "connected_descending_outlet": connected,
-                }
-            )
+    # Equal-head branches sharing one dry crest form one stage variable.
+    # An infeasible upper class must not lower/erase a feasible terminal.
+    class_for = {key: key for key in masks}
+    for group in groups:
+        for key in group:
+            class_for[key] = min(group)
+    members = {}
+    for key in masks:
+        members.setdefault(class_for[key], []).append(key)
+    upper = {group: min(stages[key] for key in keys) for group, keys in members.items()}
+    lower = {
+        group: max(minimum[key] for key in keys) for group, keys in members.items()
+    }
+    parent = {}
+    for group, keys in members.items():
+        receivers = {class_for[outgoing[key]] for key in keys if key in outgoing}
+        if len(receivers) == 1:
+            parent[group] = receivers.pop()
+    root = class_for[terminal]
+    heights = upper.copy()
+    admitted = set()
+    for group in sorted(members, key=lambda i: min(levels[key] for key in members[i])):
+        if upper[group] < lower[group]:
+            continue
+        if group == root:
+            admitted.add(group)
+            continue
+        if group not in parent or parent[group] not in admitted:
+            continue
+        updates = {}
+        ancestor, limit = parent[group], upper[group] - 2 * Q
+        possible = True
+        while heights[ancestor] > limit:
+            if limit < lower[ancestor] or (pinned_sea and ancestor == root):
+                possible = False
+                break
+            updates[ancestor] = limit
+            if ancestor == root:
+                break
+            ancestor, limit = parent[ancestor], limit - 2 * Q
+        if possible:
+            heights.update(updates)
+            admitted.add(group)
+    valid = {key for key in masks if class_for[key] in admitted}
+    stages = {key: heights[class_for[key]] for key in masks}
+    refused = [
+        {
+            "reach": key,
+            "band": levels[key],
+            "stage_q": stages[key],
+            "minimum_stage_for_80m_cut_and_8m_depth_q": minimum[key],
+            "shared_stage_lower_q": lower[class_for[key]],
+            "shared_stage_upper_q": upper[class_for[key]],
+            "reason": "infeasible local/ancestor cut-depth bounds or no admitted descending outlet",
+        }
+        for key in masks
+        if key not in valid
+    ]
     if terminal not in valid:
         return None, "terminal_exceeds_80m_cut_or_depth_bounds"
     terrain, water = original.copy(), np.zeros_like(original)

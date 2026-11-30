@@ -24,6 +24,8 @@ export async function capabilityUISources({ read, readSource, activeBytes, curre
   }
   assert.deepEqual(Object.keys(adoption.added_files_sha256).sort(), [
     "tools/map-factory/crp.py",
+    "tools/map-factory/region.py",
+    "tools/map-factory/prepare.py",
     "tools/map-factory/at_rest_gate.py",
     "tools/map-factory/at_rest_water.py",
     "tools/map-factory/fixtures/baseline-writer/crp.py",

@@ -36,3 +36,7 @@ The revision retains the existing mapped-ocean40m/192m tapered cut and captured 
 These offline development changes do not rebuild, retune or replace the previously frozen Andean package024bd28a. It remains the sole native holdout candidate for its original frozen construction, not a test of this amended version.
 
 The complete final-heightmap gate follows each dry crest on the FULL grid, never treating a body crop as a boundary. Equal-stage branches sharing a crest remain explicit peers, not extra lower receiving reaches. Synthetic long-weir and shared-branch fixtures cover both cases. The existing binding manifest is revised with the lead's reason; its original bytes and the old packer remain archived and checked. This rebinding is source conformance, not new native qualification.
+
+Shared-crest branches use one stage variable. Each variable has the full bank ceiling and cut/depth lower bound. A new upper reach may lower already admitted ancestors only while all their bounds remain satisfied; an impossible upper reach is refused without poisoning a feasible terminal. Its exact local/shared bounds stay in the refusal list. No rate, depth or margin sweep is used.
+
+Developer checks: `uv run --locked --project tools/map-factory python -m unittest discover -s tools/map-factory -p test_at_rest_gate.py`; `node --test test/at-rest-gate.test.mjs` checks the same behaviors in the shipped browser factory; `npm test`; `npm run test:fixtures` reproduces only the archived constructor, not current water; `node build.mjs`.

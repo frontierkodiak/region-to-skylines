@@ -698,9 +698,11 @@
     "tools/map-factory/capability-evidence/outside-readiness-stock-v2-raw/stock-2/auditor-receipt.json.gz": "c37d2533c970bca57761bdf201b5a8cf4027eccc3867a46b95a71cada1161eea",
     "tools/map-factory/crp.py": "9a3bf882a7774954401337d532f0fdb5cef7f763b59510a2799f8a3393a5f24f",
     "tools/map-factory/at_rest_gate.py": "88638fbf4deb8d560f7d97f1c102cee8e2dfba529005dc13b4853241a6f44c48",
-    "tools/map-factory/at_rest_water.py": "3f1984737cdb653e1a88a329bcf4fb01a465f7ef749fc52aafceb3568e5291bc",
+    "tools/map-factory/at_rest_water.py": "d248fe9ed9613a12951b44244e73fa6f248a75b6f3ac2146a0df9269bea17447",
     "tools/map-factory/fixtures/baseline-writer/crp.py": "2275bf3670f8f15ac9031e07b708121344507f6ddfa5cf1536c4d9c5c1c0a8f8",
-    "tools/map-factory/fixtures/contracts/pl1119-capability-ui-v1/baseline/adoption-before-at-rest.json": "11c241f495a2acb03e3e75297b02659a968dc847e8ff011a8ea72d0df4159f4e"
+    "tools/map-factory/fixtures/contracts/pl1119-capability-ui-v1/baseline/adoption-before-at-rest.json": "11c241f495a2acb03e3e75297b02659a968dc847e8ff011a8ea72d0df4159f4e",
+    "tools/map-factory/region.py": "4a42aa4b0fec95893d229fa542d6aab2888f69985a664558755bb07e00d74fe0",
+    "tools/map-factory/prepare.py": "763d74ca9ccd1e9b433909e04507806253c1b5879823d22d4b87a5c9eb057df5"
   },
   "water_rebinding": {
     "issue": "PL-1191",

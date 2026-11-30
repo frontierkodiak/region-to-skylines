@@ -8,6 +8,25 @@ from at_rest_water import drop_failed, keeper, merged_proposal, reach_proposal
 
 
 class AtRestGateTests(unittest.TestCase):
+    def test_impossible_upper_reach_does_not_erase_a_feasible_terminal(self):
+        original = np.full((33, 225), 400 * 64, dtype=np.int32)
+        original[10:22, :] = 100 * 64
+        original[10:22, 80:160] = 130 * 64
+        original[10:22, 160:] = 200 * 64
+        original[9, 160:] = 20 * 64
+        mask = np.zeros_like(original, dtype=bool)
+        mask[10:22, 1:224] = True
+        proposal, reason = reach_proposal(original, mask, np.zeros_like(mask), True)
+        self.assertIsNone(reason)
+        terrain, water, sources = proposal
+        result = gate(
+            terrain / 64, water / 64, sources, original_heightmap=original / 64
+        )
+        self.assertTrue(result["pass"], result)
+        self.assertGreater(np.count_nonzero(water[:, :80]), 0)
+        self.assertEqual(np.count_nonzero(water[:, 160:]), 0)
+        self.assertTrue(sources[0]["split_reach_refusals"])
+
     def test_weir_receiver_outside_body_crop_is_checked_on_full_heightmap(self):
         terrain = np.full((49, 81), 44.0)
         water = np.zeros_like(terrain)
